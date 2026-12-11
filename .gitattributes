@@ -1,0 +1,13 @@
+# Store text files with LF endings and check them out as LF on every OS.
+# Prettier enforces LF, so this stops Windows checkouts (core.autocrlf=true)
+# from turning every file into a formatting error.
+* text=auto eol=lf
+
+# Never touch binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
