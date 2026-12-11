@@ -12,6 +12,9 @@
 *.tsbuildinfo
 next-env.d.ts
 
+# Written by `next dev` on every run (AI-agent hints, see Next.js `agentRules`)
+AGENTS.md
+
 # Testing (Vitest coverage, Playwright artifacts)
 /coverage
 /test-results/
