@@ -1,0 +1,124 @@
+// Fixed choices for a hero concept. Plain data with no React imports, so a
+// future API (v2 gallery) can share it with the front end.
+
+export const MODES = ["simple", "complex"] as const;
+export type Mode = (typeof MODES)[number];
+
+export const ROLES = ["Vanguard", "Duelist", "Strategist"] as const;
+export type Role = (typeof ROLES)[number];
+
+export const ATTACK_TYPES = ["Hitscan", "Projectile", "Melee", "Beam"] as const;
+export type AttackType = (typeof ATTACK_TYPES)[number];
+
+export const ABILITY_TYPES = [
+  "Damage",
+  "Dash",
+  "Shield",
+  "Heal",
+  "Crowd Control",
+  "Utility",
+] as const;
+export type AbilityType = (typeof ABILITY_TYPES)[number];
+
+// Colour themes. `base` tints the card, `accent` is the default highlight
+// colour, which the user can replace with any custom colour.
+export const PALETTE_IDS = [
+  "ember",
+  "glacier",
+  "toxic",
+  "royal",
+  "solar",
+  "shadow",
+] as const;
+export type PaletteId = (typeof PALETTE_IDS)[number];
+
+export const PALETTES: Record<
+  PaletteId,
+  { label: string; base: string; accent: string }
+> = {
+  ember: { label: "Ember", base: "#2a0f0a", accent: "#ff6b35" },
+  glacier: { label: "Glacier", base: "#0a1d2a", accent: "#5ec8f2" },
+  toxic: { label: "Toxic", base: "#0f2410", accent: "#7ee04a" },
+  royal: { label: "Royal", base: "#1c0f2e", accent: "#b57bff" },
+  solar: { label: "Solar", base: "#2a1f05", accent: "#ffc93c" },
+  shadow: { label: "Shadow", base: "#121212", accent: "#d0d0d0" },
+};
+
+// Emblem IDs. The hero card maps each one to a lucide-react icon.
+export const EMBLEMS = [
+  "flame",
+  "zap",
+  "shield",
+  "sword",
+  "skull",
+  "star",
+  "crown",
+  "eye",
+  "moon",
+  "sun",
+  "snowflake",
+  "leaf",
+  "target",
+  "ghost",
+  "hammer",
+  "gem",
+] as const;
+export type Emblem = (typeof EMBLEMS)[number];
+
+// Existing heroes a concept can team up with. Names only, as plain text.
+export const TEAM_UP_HEROES = [
+  "Adam Warlock",
+  "Black Panther",
+  "Black Widow",
+  "Blade",
+  "Captain America",
+  "Cloak & Dagger",
+  "Doctor Strange",
+  "Emma Frost",
+  "Groot",
+  "Hawkeye",
+  "Hela",
+  "Hulk",
+  "Human Torch",
+  "Invisible Woman",
+  "Iron Fist",
+  "Iron Man",
+  "Jeff the Land Shark",
+  "Loki",
+  "Luna Snow",
+  "Magik",
+  "Magneto",
+  "Mantis",
+  "Mister Fantastic",
+  "Moon Knight",
+  "Namor",
+  "Peni Parker",
+  "Phoenix",
+  "Psylocke",
+  "Rocket Raccoon",
+  "Scarlet Witch",
+  "Spider-Man",
+  "Squirrel Girl",
+  "Star-Lord",
+  "Storm",
+  "The Punisher",
+  "The Thing",
+  "Thor",
+  "Ultron",
+  "Venom",
+  "Winter Soldier",
+  "Wolverine",
+] as const;
+export type TeamUpHero = (typeof TEAM_UP_HEROES)[number];
+
+// Character limits, kept in one place so forms and the schema agree.
+export const LIMITS = {
+  name: 40,
+  alias: 40,
+  abilityName: 40,
+  abilityDescription: 200,
+  teamUpDescription: 200,
+  affiliation: 60,
+  backstory: 1000,
+  voiceLine: 120,
+} as const;
