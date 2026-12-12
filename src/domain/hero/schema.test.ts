@@ -1,0 +1,103 @@
+import { describe, expect, it } from "vitest";
+import { LIMITS } from "./constants";
+import {
+  createEmptyHero,
+  heroDraftSchema,
+  heroSchema,
+  type Hero,
+} from "./schema";
+
+// A hero with every Simple-mode required field filled in.
+function simpleHero(): Hero {
+  const hero = createEmptyHero();
+  hero.name = "Nightglass";
+  hero.abilities[0].name = "Shard Volley";
+  hero.abilities[1].name = "Mirror Step";
+  hero.ultimate.name = "Shatterpoint";
+  return hero;
+}
+
+// Paths of every validation error, e.g. ["name", "ultimate.name"].
+function errorPaths(hero: unknown): string[] {
+  const result = heroSchema.safeParse(hero);
+  return result.success
+    ? []
+    : result.error.issues.map((issue) => issue.path.join("."));
+}
+
+describe("hero schema", () => {
+  it("accepts an empty hero as a draft", () => {
+    expect(heroDraftSchema.safeParse(createEmptyHero()).success).toBe(true);
+  });
+
+  it("requires a name, both ability names and the ultimate name", () => {
+    expect(errorPaths(createEmptyHero())).toEqual([
+      "name",
+      "abilities.0.name",
+      "abilities.1.name",
+      "ultimate.name",
+    ]);
+  });
+
+  it("accepts a Simple hero with blank Complex fields", () => {
+    expect(errorPaths(simpleHero())).toEqual([]);
+  });
+
+  it("requires a passive name in Complex mode", () => {
+    const hero = { ...simpleHero(), mode: "complex" as const };
+    expect(errorPaths(hero)).toEqual(["passive.name"]);
+  });
+
+  it("requires a Team-Up description only when a partner is chosen", () => {
+    const hero = simpleHero();
+    hero.mode = "complex";
+    hero.passive.name = "Afterimage";
+    expect(errorPaths(hero)).toEqual([]);
+
+    hero.teamUp.partner = "Storm";
+    expect(errorPaths(hero)).toEqual(["teamUp.description"]);
+  });
+
+  it("enforces character limits", () => {
+    const hero = simpleHero();
+    hero.name = "x".repeat(LIMITS.name + 1);
+    expect(errorPaths(hero)).toEqual(["name"]);
+  });
+
+  it("rejects values that are not numbers", () => {
+    const hero = simpleHero();
+    hero.stats.health = Number.NaN;
+    expect(errorPaths(hero)).toEqual(["stats.health"]);
+
+    const withText = {
+      ...simpleHero(),
+      ultimate: { ...simpleHero().ultimate, damage: "lots" },
+    };
+    expect(errorPaths(withText)).toEqual(["ultimate.damage"]);
+  });
+
+  it("allows any number, with no balance limits", () => {
+    const hero = simpleHero();
+    hero.stats.health = 999_999;
+    hero.stats.speed = -3;
+    hero.ultimate.damage = 0.5;
+    expect(errorPaths(hero)).toEqual([]);
+  });
+
+  it("rejects an accent that is not a hex colour", () => {
+    const hero = simpleHero();
+    hero.theme.accent = "red";
+    expect(errorPaths(hero)).toEqual(["theme.accent"]);
+  });
+
+  it("keeps Complex values when a hero is in Simple mode", () => {
+    const hero = simpleHero();
+    hero.passive.name = "Afterimage";
+    hero.lore.voiceLines[0] = "Look closer.";
+
+    const parsed = heroSchema.parse(hero);
+    expect(parsed.mode).toBe("simple");
+    expect(parsed.passive.name).toBe("Afterimage");
+    expect(parsed.lore.voiceLines[0]).toBe("Look closer.");
+  });
+});
