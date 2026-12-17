@@ -5,6 +5,21 @@ All notable changes to RivalsForge are listed here. The format follows
 
 ## [Unreleased]
 
+### Phase 2: Builder state and Simple mode (2026-12-17)
+
+#### Added
+
+- Zustand store that holds the hero being edited, so the preview and autosave can read it later (#6)
+- Accessible form pieces: text field with error message and character count, and button-style radio groups (#7)
+- Simple mode form: hero name, alias, role, primary attack, two abilities and an ultimate, validated with React Hook Form and the Zod schema (#7)
+- Colour theme picker with six palettes, a custom accent colour and 16 lucide emblems (#8)
+- Simple/Complex mode toggle; switching hides or shows fields without losing values (#9)
+- Component tests for typing, pickers, required errors and mode switching (#7)
+
+#### Changed
+
+- Vitest now uses Vite's built-in tsconfig path resolution instead of the `vite-tsconfig-paths` plugin
+
 ### Phase 1: Setup (2026-12-12)
 
 #### Added
