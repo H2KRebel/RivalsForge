@@ -1,4 +1,5 @@
 import { ATTACK_TYPES, LIMITS } from "@/domain/hero/constants";
+import { KeyBindingFields } from "./KeyBindingFields";
 import { FormSection } from "./ui/FormSection";
 import { NumberField } from "./ui/NumberField";
 import { OptionGroup } from "./ui/OptionGroup";
@@ -8,19 +9,13 @@ import { toOptions } from "./ui/toOptions";
 export function PrimaryAttackFields() {
   return (
     <FormSection title="Primary attack">
-      <div className="grid gap-4 sm:grid-cols-[1fr_8rem]">
-        <TextField
-          name="primaryAttack.name"
-          label="Attack name"
-          maxLength={LIMITS.abilityName}
-          placeholder="e.g. Glass Shot"
-        />
-        <TextField
-          name="primaryAttack.key"
-          label="Attack key"
-          maxLength={LIMITS.key}
-        />
-      </div>
+      <TextField
+        name="primaryAttack.name"
+        label="Attack name"
+        maxLength={LIMITS.abilityName}
+        placeholder="e.g. Glass Shot"
+      />
+      <KeyBindingFields path="primaryAttack.keys" />
       <OptionGroup
         name="primaryAttack.type"
         legend="Attack type"

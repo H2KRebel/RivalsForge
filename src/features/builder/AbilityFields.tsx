@@ -1,4 +1,5 @@
 import { ABILITY_TYPES, LIMITS } from "@/domain/hero/constants";
+import { KeyBindingFields } from "./KeyBindingFields";
 import type { AbilityPath } from "./types";
 import { FormSection } from "./ui/FormSection";
 import { ImageField } from "./ui/ImageField";
@@ -34,21 +35,13 @@ export function AbilityFields({ complex }: Props) {
               maxSize={256}
             />
           )}
-          <div className="grid gap-4 sm:grid-cols-[1fr_8rem]">
-            <TextField
-              name={`${path}.name`}
-              label={`${title} name`}
-              maxLength={LIMITS.abilityName}
-              required
-            />
-            {complex && (
-              <TextField
-                name={`${path}.key`}
-                label={`${title} key`}
-                maxLength={LIMITS.key}
-              />
-            )}
-          </div>
+          <TextField
+            name={`${path}.name`}
+            label={`${title} name`}
+            maxLength={LIMITS.abilityName}
+            required
+          />
+          {complex && <KeyBindingFields path={`${path}.keys`} />}
           <TextField
             name={`${path}.description`}
             label={`${title} description`}

@@ -29,6 +29,12 @@ const image = z
   .startsWith("data:image/", "Must be an image")
   .nullable();
 
+// Bindings for both input methods, e.g. { pc: "Shift", controller: "LB / L1" }.
+const keys = z.object({
+  pc: text(LIMITS.key),
+  controller: text(LIMITS.key),
+});
+
 const hexColor = z
   .string()
   .regex(/^#[0-9a-fA-F]{6}$/, "Use a hex colour like #ff6b35");
@@ -38,7 +44,7 @@ export const abilitySchema = z.object({
   description: text(LIMITS.abilityDescription),
   // Complex mode only
   image,
-  key: text(LIMITS.key),
+  keys,
   type: z.enum(ABILITY_TYPES),
   damage: optionalNumber,
   cooldown: optionalNumber,
@@ -50,7 +56,7 @@ export const primaryAttackSchema = z.object({
   name: text(LIMITS.abilityName),
   description: text(LIMITS.abilityDescription),
   type: z.enum(ATTACK_TYPES),
-  key: text(LIMITS.key),
+  keys,
   damage: optionalNumber,
   range: optionalNumber,
   ammo: optionalNumber,
@@ -110,11 +116,11 @@ export const heroSchema = heroDraftSchema.superRefine((hero, ctx) => {
   }
 });
 
-const emptyAbility = (key: string, type: AbilityType): Ability => ({
+const emptyAbility = (keys: Ability["keys"], type: AbilityType): Ability => ({
   name: "",
   description: "",
   image: null,
-  key,
+  keys,
   type,
   damage: null,
   cooldown: null,
@@ -129,8 +135,11 @@ export function createEmptyHero(): Hero {
     name: "",
     alias: "",
     role: "Duelist",
-    abilities: [emptyAbility("Shift", "Dash"), emptyAbility("E", "Damage")],
-    ultimate: emptyAbility("Q", "Damage"),
+    abilities: [
+      emptyAbility({ pc: "Shift", controller: "LB / L1" }, "Dash"),
+      emptyAbility({ pc: "E", controller: "RB / R1" }, "Damage"),
+    ],
+    ultimate: emptyAbility({ pc: "Q", controller: "Y / Triangle" }, "Damage"),
     theme: { palette: "ember", accent: PALETTES.ember.accent },
     artwork: null,
     stats: { health: 250, speed: 6, difficulty: 2 },
@@ -138,7 +147,7 @@ export function createEmptyHero(): Hero {
       name: "",
       description: "",
       type: "Projectile",
-      key: "LMB",
+      keys: { pc: "Left Click", controller: "RT / R2" },
       damage: null,
       range: null,
       ammo: null,

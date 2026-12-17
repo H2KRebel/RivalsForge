@@ -63,6 +63,24 @@ describe("HeroBuilder in Complex mode", () => {
     expect(storedHero().stats.difficulty).toBe(4);
   });
 
+  it("stores mouse & keyboard and controller bindings", async () => {
+    const user = userEvent.setup();
+    render(<HeroBuilder />);
+    const pc = abilityOne().getByLabelText("Mouse & keyboard");
+    const controller = abilityOne().getByLabelText("Controller");
+
+    expect(pc).toHaveValue("Shift");
+    await user.clear(pc);
+    await user.type(pc, "Right Click");
+    await user.clear(controller);
+    await user.type(controller, "LT / L2");
+
+    expect(storedHero().abilities[0].keys).toEqual({
+      pc: "Right Click",
+      controller: "LT / L2",
+    });
+  });
+
   it("asks for a combo description once a Team-Up partner is chosen", async () => {
     const user = userEvent.setup();
     render(<HeroBuilder />);

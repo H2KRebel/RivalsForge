@@ -20,6 +20,46 @@ export const ABILITY_TYPES = [
 ] as const;
 export type AbilityType = (typeof ABILITY_TYPES)[number];
 
+// Suggested bindings, offered as a list. Users can still type any key.
+export const PC_KEYS = [
+  "Left Click",
+  "Right Click",
+  "Middle Click",
+  "Shift",
+  "Space",
+  "Ctrl",
+  "E",
+  "Q",
+  "F",
+  "R",
+  "C",
+  "V",
+  "X",
+  "Z",
+  "G",
+  "1",
+  "2",
+  "3",
+  "4",
+] as const;
+
+export const CONTROLLER_BUTTONS = [
+  "A / Cross",
+  "B / Circle",
+  "X / Square",
+  "Y / Triangle",
+  "LB / L1",
+  "RB / R1",
+  "LT / L2",
+  "RT / R2",
+  "L3",
+  "R3",
+  "D-pad Up",
+  "D-pad Down",
+  "D-pad Left",
+  "D-pad Right",
+] as const;
+
 // Colour themes. `base` tints the card, `accent` is the default highlight
 // colour, which the user can replace with any custom colour.
 export const PALETTE_IDS = [
@@ -97,5 +137,5 @@ export const LIMITS = {
   abilityName: 40,
   abilityDescription: 200,
   teamUpDescription: 200,
-  key: 12,
+  key: 20,
 } as const;

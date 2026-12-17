@@ -14,6 +14,8 @@ type Props = {
   required?: boolean;
   multiline?: boolean;
   placeholder?: string;
+  /** Values offered in a dropdown list; the user can still type anything. */
+  suggestions?: readonly string[];
 };
 
 export function TextField({
@@ -23,6 +25,7 @@ export function TextField({
   required = false,
   multiline = false,
   placeholder,
+  suggestions,
 }: Props) {
   const id = useId();
   const { register } = useFormContext<Hero>();
@@ -31,6 +34,7 @@ export function TextField({
 
   const errorId = `${id}-error`;
   const countId = `${id}-count`;
+  const listId = `${id}-list`;
   const describedBy = [multiline && countId, error && errorId]
     .filter(Boolean)
     .join(" ");
@@ -61,7 +65,19 @@ export function TextField({
       {multiline ? (
         <textarea rows={3} {...inputProps} />
       ) : (
-        <input type="text" {...inputProps} />
+        <input
+          type="text"
+          {...inputProps}
+          list={suggestions ? listId : undefined}
+          autoComplete={suggestions ? "off" : undefined}
+        />
+      )}
+      {suggestions && (
+        <datalist id={listId}>
+          {suggestions.map((suggestion) => (
+            <option key={suggestion} value={suggestion} />
+          ))}
+        </datalist>
       )}
 
       {multiline && (

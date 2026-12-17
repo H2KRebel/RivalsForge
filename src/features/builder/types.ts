@@ -18,3 +18,6 @@ export type AbilityPath = "abilities.0" | "abilities.1" | "ultimate";
 
 /** Form paths that hold an uploaded image. */
 export type ImagePath = "artwork" | `${AbilityPath}.image`;
+
+/** Form paths that hold a pair of key bindings. */
+export type KeysPath = "primaryAttack.keys" | `${AbilityPath}.keys`;
