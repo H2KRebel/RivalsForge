@@ -3,6 +3,7 @@ import {
   ABILITY_TYPES,
   ATTACK_TYPES,
   LIMITS,
+  MAX_ABILITIES,
   MODES,
   PALETTE_IDS,
   PALETTES,
@@ -70,7 +71,10 @@ export const heroDraftSchema = z.object({
   name: text(LIMITS.name),
   alias: text(LIMITS.alias),
   role: z.enum(ROLES),
-  abilities: z.tuple([abilitySchema, abilitySchema]),
+  abilities: z
+    .array(abilitySchema)
+    .min(1, "Add at least one ability")
+    .max(MAX_ABILITIES, `Up to ${MAX_ABILITIES} abilities`),
   ultimate: abilitySchema,
   theme: z.object({
     palette: z.enum(PALETTE_IDS),
@@ -116,7 +120,10 @@ export const heroSchema = heroDraftSchema.superRefine((hero, ctx) => {
   }
 });
 
-const emptyAbility = (keys: Ability["keys"], type: AbilityType): Ability => ({
+export const createEmptyAbility = (
+  keys: Ability["keys"] = { pc: "", controller: "" },
+  type: AbilityType = "Utility",
+): Ability => ({
   name: "",
   description: "",
   image: null,
@@ -136,10 +143,13 @@ export function createEmptyHero(): Hero {
     alias: "",
     role: "Duelist",
     abilities: [
-      emptyAbility({ pc: "Shift", controller: "LB / L1" }, "Dash"),
-      emptyAbility({ pc: "E", controller: "RB / R1" }, "Damage"),
+      createEmptyAbility({ pc: "Shift", controller: "LB / L1" }, "Dash"),
+      createEmptyAbility({ pc: "E", controller: "RB / R1" }, "Damage"),
     ],
-    ultimate: emptyAbility({ pc: "Q", controller: "Y / Triangle" }, "Damage"),
+    ultimate: createEmptyAbility(
+      { pc: "Q", controller: "Y / Triangle" },
+      "Damage",
+    ),
     theme: { palette: "ember", accent: PALETTES.ember.accent },
     artwork: null,
     stats: { health: 250, speed: 6, difficulty: 2 },

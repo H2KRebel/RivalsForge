@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { LIMITS } from "./constants";
+import { LIMITS, MAX_ABILITIES } from "./constants";
 import {
+  createEmptyAbility,
   createEmptyHero,
   heroDraftSchema,
   heroSchema,
@@ -82,6 +83,20 @@ describe("hero schema", () => {
     const hero = simpleHero();
     hero.theme.accent = "red";
     expect(errorPaths(hero)).toEqual(["theme.accent"]);
+  });
+
+  it("allows between one and the maximum number of abilities", () => {
+    const hero = simpleHero();
+    const named = () => ({ ...createEmptyAbility(), name: "Extra" });
+
+    hero.abilities = [];
+    expect(errorPaths(hero)).toEqual(["abilities"]);
+
+    hero.abilities = Array.from({ length: MAX_ABILITIES }, named);
+    expect(errorPaths(hero)).toEqual([]);
+
+    hero.abilities.push(named());
+    expect(errorPaths(hero)).toEqual(["abilities"]);
   });
 
   it("rejects an image that is not a data URL", () => {

@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
-import { PALETTES } from "@/domain/hero/constants";
+import { MAX_ABILITIES, PALETTES } from "@/domain/hero/constants";
 import { createEmptyHero } from "@/domain/hero/schema";
 import { HeroBuilder } from "./HeroBuilder";
 import { useBuilderStore } from "./store";
@@ -63,6 +63,34 @@ describe("HeroBuilder", () => {
     expect(screen.getByLabelText(/hero name/i)).toHaveValue("Nightglass");
     expect(storedHero().name).toBe("Nightglass");
     expect(storedHero().passive.name).toBe("Afterimage");
+  });
+
+  it("adds and removes abilities", async () => {
+    const user = userEvent.setup();
+    render(<HeroBuilder />);
+    const addButton = screen.getByRole("button", { name: /add ability/i });
+
+    await user.click(addButton);
+    const thirdName = screen.getByLabelText(/ability 3 name/i);
+    expect(thirdName).toHaveFocus();
+    await user.type(thirdName, "Prism Wall");
+    expect(storedHero().abilities).toHaveLength(3);
+    expect(storedHero().abilities[2].name).toBe("Prism Wall");
+
+    await user.click(screen.getByRole("button", { name: "Remove ability 1" }));
+    expect(storedHero().abilities).toHaveLength(2);
+    expect(storedHero().abilities[1].name).toBe("Prism Wall");
+  });
+
+  it("stops adding abilities at the maximum", async () => {
+    const user = userEvent.setup();
+    render(<HeroBuilder />);
+    const addButton = screen.getByRole("button", { name: /add ability/i });
+
+    for (let i = 2; i < MAX_ABILITIES; i++) await user.click(addButton);
+
+    expect(storedHero().abilities).toHaveLength(MAX_ABILITIES);
+    expect(addButton).toBeDisabled();
   });
 
   it("shows a required error after leaving the hero name empty", async () => {
