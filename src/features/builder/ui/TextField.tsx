@@ -1,9 +1,11 @@
 "use client";
 
 import { useId } from "react";
-import { useFormContext, useFormState, useWatch } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 import type { Hero } from "@/domain/hero/schema";
 import type { TextPath } from "../types";
+import { errorClass, inputClass, labelClass } from "./styles";
+import { useFieldError } from "./useFieldError";
 
 type Props = {
   name: TextPath;
@@ -14,9 +16,6 @@ type Props = {
   placeholder?: string;
 };
 
-const inputClass =
-  "w-full rounded-md border border-line bg-page px-3 py-2 text-fg placeholder:text-muted/60 focus:border-brand focus:outline-none aria-invalid:border-red-400";
-
 export function TextField({
   name,
   label,
@@ -26,9 +25,8 @@ export function TextField({
   placeholder,
 }: Props) {
   const id = useId();
-  const { register, getFieldState } = useFormContext<Hero>();
-  const formState = useFormState<Hero>({ name });
-  const { error } = getFieldState(name, formState);
+  const { register } = useFormContext<Hero>();
+  const error = useFieldError(name);
   const value = useWatch<Hero, TextPath>({ name });
 
   const errorId = `${id}-error`;
@@ -50,7 +48,7 @@ export function TextField({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
+      <label htmlFor={id} className={labelClass}>
         {label}
         {required && (
           <span className="text-brand" aria-hidden="true">
@@ -72,7 +70,7 @@ export function TextField({
         </p>
       )}
       {error && (
-        <p id={errorId} className="text-sm text-red-400">
+        <p id={errorId} className={errorClass}>
           {error.message}
         </p>
       )}
