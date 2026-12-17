@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { heroSchema, type Hero } from "@/domain/hero/schema";
 import { AbilityFields } from "./AbilityFields";
+import { AppearanceFields } from "./AppearanceFields";
 import { IdentityFields } from "./IdentityFields";
 import { useBuilderStore } from "./store";
 
@@ -36,6 +37,7 @@ export function HeroBuilder() {
       >
         <IdentityFields />
         <AbilityFields />
+        <AppearanceFields />
       </form>
     </FormProvider>
   );
