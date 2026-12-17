@@ -53,13 +53,11 @@ describe("HeroBuilder", () => {
 
     await user.click(screen.getByRole("radio", { name: "Complex" }));
     expect(storedHero().mode).toBe("complex");
-    expect(
-      screen.getByRole("heading", { name: "Complex details" }),
-    ).toBeInTheDocument();
+    expect(screen.getByLabelText(/passive name/i)).toHaveValue("Afterimage");
 
     await user.click(screen.getByRole("radio", { name: "Simple" }));
     expect(storedHero().mode).toBe("simple");
-    expect(screen.queryByRole("heading", { name: "Complex details" })).toBe(
+    expect(screen.queryByRole("heading", { name: "Primary attack" })).toBe(
       null,
     );
     expect(screen.getByLabelText(/hero name/i)).toHaveValue("Nightglass");
