@@ -21,8 +21,31 @@ describe("HeroCard", () => {
     expect(screen.getByText("Shard Volley")).toBeInTheDocument();
     expect(screen.getByText("Unnamed ability")).toBeInTheDocument();
     expect(screen.getByText("Shift")).toBeInTheDocument();
-    expect(screen.getByText("LB / L1")).toBeInTheDocument();
+    expect(screen.queryByText("LB / L1")).toBe(null);
     expect(screen.queryByText("Primary attack")).toBe(null);
+  });
+
+  it("shows controller buttons instead of keys when picked", () => {
+    const hero = namedHero();
+    hero.controls = "controller";
+
+    render(<HeroCard hero={hero} />);
+
+    expect(screen.getByText("LB / L1")).toBeInTheDocument();
+    expect(screen.queryByText("Shift")).toBe(null);
+    expect(screen.getByText("Controller")).toBeInTheDocument();
+  });
+
+  it("shows a named attack in Simple mode, without its type", () => {
+    const hero = namedHero();
+    hero.primaryAttack.name = "Glass Shot";
+
+    render(<HeroCard hero={hero} />);
+
+    expect(screen.getByText("Primary attack")).toBeInTheDocument();
+    expect(screen.getByText("Glass Shot")).toBeInTheDocument();
+    expect(screen.getByText("Left Click")).toBeInTheDocument();
+    expect(screen.queryByText("Projectile")).toBe(null);
   });
 
   it("adds the attack, stats, passive and Team-Up in Complex mode", () => {

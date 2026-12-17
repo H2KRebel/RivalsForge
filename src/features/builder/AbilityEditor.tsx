@@ -1,5 +1,5 @@
 import { ABILITY_TYPES, LIMITS } from "@/domain/hero/constants";
-import { KeyBindingFields } from "./KeyBindingFields";
+import { KeyBindingField } from "./KeyBindingField";
 import type { AbilityPath } from "./types";
 import { ImageField } from "./ui/ImageField";
 import { NumberField } from "./ui/NumberField";
@@ -45,7 +45,7 @@ export function AbilityEditor({ path, title, complex, onRemove }: Props) {
         maxLength={LIMITS.abilityName}
         required
       />
-      <KeyBindingFields path={`${path}.keys`} />
+      <KeyBindingField path={`${path}.keys`} title={title} />
       <TextField
         name={`${path}.description`}
         label={`${title} description`}

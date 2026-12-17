@@ -19,5 +19,5 @@ export type AbilityPath = `abilities.${number}` | "ultimate";
 /** Form paths that hold an uploaded image. */
 export type ImagePath = "artwork" | `${AbilityPath}.image`;
 
-/** Form paths that hold a pair of key bindings. */
+/** Form paths that hold a move's bindings ({ pc, controller }). */
 export type KeysPath = "primaryAttack.keys" | `${AbilityPath}.keys`;

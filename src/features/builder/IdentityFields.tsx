@@ -1,9 +1,19 @@
-import { LIMITS, ROLES } from "@/domain/hero/constants";
+import {
+  CONTROL_LABELS,
+  CONTROLS,
+  LIMITS,
+  ROLES,
+} from "@/domain/hero/constants";
 import { FormSection } from "./ui/FormSection";
 import { ImageField } from "./ui/ImageField";
 import { OptionGroup } from "./ui/OptionGroup";
 import { TextField } from "./ui/TextField";
 import { toOptions } from "./ui/toOptions";
+
+const CONTROL_OPTIONS = CONTROLS.map((controls) => ({
+  value: controls,
+  label: CONTROL_LABELS[controls],
+}));
 
 export function IdentityFields() {
   return (
@@ -24,6 +34,11 @@ export function IdentityFields() {
         />
       </div>
       <OptionGroup name="role" legend="Role" options={toOptions(ROLES)} />
+      <OptionGroup
+        name="controls"
+        legend="Controls"
+        options={CONTROL_OPTIONS}
+      />
       <ImageField
         name="artwork"
         label="Hero image"

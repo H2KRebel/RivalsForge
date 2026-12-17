@@ -5,6 +5,24 @@ All notable changes to RivalsForge are listed here. The format follows
 
 ## [Unreleased]
 
+### Mobile layout and controls (2026-12-17)
+
+#### Added
+
+- Controls choice (Mouse & keyboard or Controller): each move gets one key field, and the card shows only that binding. Both sets are kept, so switching loses nothing
+- Edit/Preview toggle on phones and tablets; exporting with missing fields switches back to the form and focuses the first one
+
+#### Changed
+
+- Simple mode now has the primary attack's name, key and description; its type and stats stay in Complex mode. The card shows the attack once it has a name
+- Restyled card: hexagon icon frames with the key under the icon, bold uppercase move names, and underlined section headings
+- The card scales down to fit narrow screens; the exported PNG keeps its full size
+
+#### Fixed
+
+- The page no longer scrolls sideways on phones
+- The "fill in the fields" message clears once the fields are filled in
+
 ### Phase 4: Hero card and PNG export (2026-12-17)
 
 #### Added

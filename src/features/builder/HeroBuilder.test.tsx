@@ -57,22 +57,45 @@ describe("HeroBuilder", () => {
 
     await user.click(screen.getByRole("radio", { name: "Simple" }));
     expect(storedHero().mode).toBe("simple");
-    expect(screen.queryByRole("heading", { name: "Primary attack" })).toBe(
-      null,
-    );
+    expect(screen.queryByRole("group", { name: "Attack type" })).toBe(null);
     expect(screen.getByLabelText(/hero name/i)).toHaveValue("Nightglass");
     expect(storedHero().name).toBe("Nightglass");
     expect(storedHero().passive.name).toBe("Afterimage");
   });
 
-  it("shows bindings and a hero image upload in Simple mode", () => {
+  it("shows the attack, bindings and a hero image upload in Simple mode", () => {
     render(<HeroBuilder />);
     const abilityOne = within(screen.getByRole("group", { name: "Ability 1" }));
 
-    expect(abilityOne.getByLabelText("Mouse & keyboard")).toHaveValue("Shift");
-    expect(abilityOne.getByLabelText("Controller")).toHaveValue("LB / L1");
+    expect(screen.getByLabelText("Attack name")).toBeInTheDocument();
+    expect(screen.getByLabelText("Attack key")).toHaveValue("Left Click");
+    expect(abilityOne.getByLabelText("Ability 1 key")).toHaveValue("Shift");
     expect(screen.getByLabelText("Upload hero image")).toBeInTheDocument();
     expect(screen.queryByLabelText("Upload ability 1 image")).toBe(null);
+  });
+
+  it("binds only the chosen controls and keeps the other set", async () => {
+    const user = userEvent.setup();
+    render(<HeroBuilder />);
+    const abilityOne = () =>
+      within(screen.getByRole("group", { name: "Ability 1" }));
+    expect(abilityOne().queryByLabelText("Ability 1 button")).toBe(null);
+
+    await user.click(screen.getByRole("radio", { name: "Controller" }));
+    expect(abilityOne().queryByLabelText("Ability 1 key")).toBe(null);
+    const button = abilityOne().getByLabelText("Ability 1 button");
+    expect(button).toHaveValue("LB / L1");
+    await user.clear(button);
+    await user.type(button, "LT / L2");
+
+    expect(storedHero().controls).toBe("controller");
+    expect(storedHero().abilities[0].keys).toEqual({
+      pc: "Shift",
+      controller: "LT / L2",
+    });
+
+    await user.click(screen.getByRole("radio", { name: "Mouse & keyboard" }));
+    expect(abilityOne().getByLabelText("Ability 1 key")).toHaveValue("Shift");
   });
 
   it("adds and removes abilities", async () => {

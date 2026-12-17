@@ -1,16 +1,19 @@
 import {
   Crosshair,
+  Gamepad2,
   Gauge,
   Heart,
+  Keyboard,
   Sparkles,
   Star,
   Users,
   Zap,
 } from "lucide-react";
 import type { ReactNode, Ref } from "react";
-import { PALETTES } from "@/domain/hero/constants";
-import type { Hero } from "@/domain/hero/schema";
+import { CONTROL_LABELS, PALETTES } from "@/domain/hero/constants";
+import type { Ability, Hero } from "@/domain/hero/schema";
 import { abilityStats, attackStats } from "./cardStats";
+import type { Binding } from "./Chips";
 import { MoveRow } from "./MoveRow";
 
 type Props = {
@@ -25,6 +28,11 @@ export function HeroCard({ hero, ref }: Props) {
   const complex = hero.mode === "complex";
   const base = PALETTES[hero.theme.palette].base;
   const accent = hero.theme.accent;
+  // Each move shows only the binding for the hero's chosen controls.
+  const bind = (keys: Ability["keys"]): Binding => ({
+    controls: hero.controls,
+    value: keys[hero.controls],
+  });
 
   return (
     <div
@@ -68,17 +76,17 @@ export function HeroCard({ hero, ref }: Props) {
         </div>
       </header>
 
-      <div className="flex flex-col gap-5 px-6 pb-6">
-        {complex && (
+      <div className="flex flex-col gap-6 px-6 pb-6">
+        {hero.primaryAttack.name && (
           <CardSection title="Primary attack" accent={accent}>
             <MoveRow
               name={hero.primaryAttack.name}
               fallbackName="Unnamed attack"
               description={hero.primaryAttack.description}
               icon={<Crosshair aria-hidden="true" className="size-6" />}
-              keys={hero.primaryAttack.keys}
-              tag={hero.primaryAttack.type}
-              stats={attackStats(hero.primaryAttack)}
+              binding={bind(hero.primaryAttack.keys)}
+              tag={complex ? hero.primaryAttack.type : undefined}
+              stats={complex ? attackStats(hero.primaryAttack) : []}
               accent={accent}
             />
           </CardSection>
@@ -93,7 +101,7 @@ export function HeroCard({ hero, ref }: Props) {
               description={ability.description}
               icon={index + 1}
               image={complex ? ability.image : null}
-              keys={ability.keys}
+              binding={bind(ability.keys)}
               tag={complex ? ability.type : undefined}
               stats={complex ? abilityStats(ability) : []}
               accent={accent}
@@ -108,7 +116,7 @@ export function HeroCard({ hero, ref }: Props) {
             description={hero.ultimate.description}
             icon={<Zap aria-hidden="true" className="size-6" />}
             image={complex ? hero.ultimate.image : null}
-            keys={hero.ultimate.keys}
+            binding={bind(hero.ultimate.keys)}
             tag={complex ? hero.ultimate.type : undefined}
             stats={complex ? abilityStats(hero.ultimate) : []}
             accent={accent}
@@ -141,8 +149,16 @@ export function HeroCard({ hero, ref }: Props) {
         )}
       </div>
 
-      <footer className="border-t border-white/10 px-6 py-3 text-[10px] text-muted">
-        Unofficial fan concept made with RivalsForge
+      <footer className="flex items-center justify-between gap-4 border-t border-white/10 px-6 py-3 text-[10px] text-muted">
+        <span>Unofficial fan concept made with RivalsForge</span>
+        <span className="inline-flex items-center gap-1">
+          {hero.controls === "pc" ? (
+            <Keyboard aria-hidden="true" className="size-3" />
+          ) : (
+            <Gamepad2 aria-hidden="true" className="size-3" />
+          )}
+          {CONTROL_LABELS[hero.controls]}
+        </span>
       </footer>
     </div>
   );
@@ -158,11 +174,13 @@ function CardSection({
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-2">
-      <h3
-        className="text-xs font-bold tracking-[0.2em] uppercase"
-        style={{ color: accent }}
-      >
+    <section className="flex flex-col gap-4">
+      <h3 className="flex items-center gap-2 border-b border-white/15 pb-2 text-lg font-black tracking-wide uppercase">
+        <span
+          aria-hidden="true"
+          className="h-4 w-1 rounded-full"
+          style={{ backgroundColor: accent }}
+        />
         {title}
       </h3>
       {children}

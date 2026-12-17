@@ -1,50 +1,49 @@
-import { Gamepad2, Keyboard } from "lucide-react";
-import type { Ability } from "@/domain/hero/schema";
+import type { Controls } from "@/domain/hero/constants";
 import type { Stat } from "./cardStats";
 
-const keyChipClass =
-  "inline-flex items-center gap-1 rounded border border-white/20 bg-black/40 px-1.5 py-0.5 text-[11px] font-semibold whitespace-nowrap";
+/** The binding a move shows, for the hero's chosen controls. */
+export type Binding = { controls: Controls; value: string };
 
-// The mouse & keyboard key and the controller button for a move.
-export function KeyChips({ keys }: { keys: Ability["keys"] }) {
-  if (!keys.pc && !keys.controller) return null;
+const BINDING_NAMES: Record<Controls, string> = {
+  pc: "Key",
+  controller: "Button",
+};
+
+// The key or button for a move, shown under its icon.
+export function KeyBadge({
+  binding,
+  accent,
+}: {
+  binding: Binding;
+  accent: string;
+}) {
+  if (!binding.value) return null;
 
   return (
-    <div className="flex shrink-0 flex-wrap justify-end gap-1">
-      {keys.pc && (
-        <span className={keyChipClass}>
-          <Keyboard aria-hidden="true" className="size-3 opacity-70" />
-          <span className="sr-only">Mouse and keyboard: </span>
-          {keys.pc}
-        </span>
-      )}
-      {keys.controller && (
-        <span className={keyChipClass}>
-          <Gamepad2 aria-hidden="true" className="size-3 opacity-70" />
-          <span className="sr-only">Controller: </span>
-          {keys.controller}
-        </span>
-      )}
-    </div>
+    <span
+      className="max-w-full rounded-sm px-1.5 py-0.5 text-center text-[10px] leading-tight font-black wrap-break-word uppercase"
+      style={{ backgroundColor: accent, color: "#0b0d12" }}
+    >
+      <span className="sr-only">{BINDING_NAMES[binding.controls]}: </span>
+      {binding.value}
+    </span>
   );
 }
 
-export function StatChips({ stats }: { stats: Stat[] }) {
+// A move's numbers as one line, e.g. "COOLDOWN 8s  RANGE 20m".
+export function StatList({ stats }: { stats: Stat[] }) {
   if (stats.length === 0) return null;
 
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px]">
       {stats.map((stat) => (
-        <span
-          key={stat.label}
-          className="rounded bg-white/5 px-1.5 py-0.5 text-[11px]"
-        >
-          <span className="tracking-wide text-muted uppercase">
+        <span key={stat.label}>
+          <span className="font-bold tracking-wider text-muted uppercase">
             {stat.label}
           </span>{" "}
           <span className="font-semibold">{stat.value}</span>
         </span>
       ))}
-    </div>
+    </p>
   );
 }

@@ -1,24 +1,26 @@
 import type { ReactNode } from "react";
-import type { Ability } from "@/domain/hero/schema";
 import type { Stat } from "./cardStats";
-import { KeyChips, StatChips } from "./Chips";
+import { KeyBadge, StatList, type Binding } from "./Chips";
 
 type Props = {
   name: string;
   /** Shown in place of an empty name. */
   fallbackName: string;
   description: string;
-  /** Shown in the icon box when there is no uploaded image. */
+  /** Shown in the icon frame when there is no uploaded image. */
   icon: ReactNode;
   image?: string | null;
-  keys?: Ability["keys"];
+  binding?: Binding;
   /** A small label next to the name, e.g. the ability type. */
   tag?: string;
   stats?: Stat[];
   accent: string;
-  /** Outlines the row in the accent colour (used for the ultimate). */
+  /** Draws the frame and name in the accent colour (used for the ultimate). */
   highlight?: boolean;
 };
+
+// A flat-topped hexagon, the shape from the RivalsForge logo.
+const HEXAGON = "polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%)";
 
 // One move on the card: an attack, ability, ultimate, passive or Team-Up.
 export function MoveRow({
@@ -27,49 +29,61 @@ export function MoveRow({
   description,
   icon,
   image,
-  keys,
+  binding,
   tag,
   stats = [],
   accent,
   highlight = false,
 }: Props) {
   return (
-    <div
-      className="flex gap-3 rounded-lg bg-black/25 p-3"
-      style={highlight ? { boxShadow: `inset 0 0 0 1px ${accent}` } : undefined}
-    >
-      <div
-        className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-black/40 text-lg font-bold"
-        style={{ color: accent }}
-      >
-        {image ? (
-          // eslint-disable-next-line @next/next/no-img-element -- a local data URL; html-to-image needs a plain <img>
-          <img src={image} alt="" className="size-full object-cover" />
-        ) : (
-          icon
-        )}
-      </div>
-
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <div className="flex items-start gap-2">
-          <div className="min-w-0 flex-1">
-            <h4 className="font-bold wrap-break-word">
-              {name || <span className="text-muted">{fallbackName}</span>}
-            </h4>
-            {tag && (
-              <p className="text-[10px] tracking-wider text-muted uppercase">
-                {tag}
-              </p>
+    <div className="flex gap-4">
+      <div className="flex w-20 shrink-0 flex-col items-center gap-1.5">
+        {/* Two stacked hexagons: the outer one shows as a thin frame. */}
+        <div
+          className="relative h-12 w-14 bg-white/25"
+          style={{
+            clipPath: HEXAGON,
+            ...(highlight && { backgroundColor: accent }),
+          }}
+        >
+          <div
+            className="absolute inset-0.5 flex items-center justify-center overflow-hidden bg-page text-lg font-bold"
+            style={{ clipPath: HEXAGON, color: accent }}
+          >
+            {image ? (
+              // eslint-disable-next-line @next/next/no-img-element -- a local data URL; html-to-image needs a plain <img>
+              <img src={image} alt="" className="size-full object-cover" />
+            ) : (
+              icon
             )}
           </div>
-          {keys && <KeyChips keys={keys} />}
+        </div>
+        {binding && <KeyBadge binding={binding} accent={accent} />}
+      </div>
+
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <h4
+            className="font-black tracking-wide wrap-break-word uppercase"
+            style={highlight ? { color: accent } : undefined}
+          >
+            {name || <span className="text-muted">{fallbackName}</span>}
+          </h4>
+          {tag && (
+            <span
+              className="text-[10px] font-bold tracking-wider uppercase"
+              style={{ color: accent }}
+            >
+              {tag}
+            </span>
+          )}
         </div>
         {description && (
-          <p className="text-sm wrap-break-word whitespace-pre-line text-fg/80">
+          <p className="text-sm wrap-break-word whitespace-pre-line text-fg/75">
             {description}
           </p>
         )}
-        <StatChips stats={stats} />
+        <StatList stats={stats} />
       </div>
     </div>
   );

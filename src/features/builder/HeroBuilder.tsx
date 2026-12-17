@@ -96,7 +96,7 @@ export function HeroBuilder() {
           <ModeToggle />
           <IdentityFields />
           {complex && <StatsFields />}
-          {complex && <PrimaryAttackFields />}
+          <PrimaryAttackFields complex={complex} />
           <AbilityFields complex={complex} />
           {complex && <PassiveTeamUpFields />}
           <AppearanceFields />

@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   ABILITY_TYPES,
   ATTACK_TYPES,
+  CONTROLS,
   LIMITS,
   MAX_ABILITIES,
   MODES,
@@ -31,6 +32,8 @@ const image = z
   .nullable();
 
 // Bindings for both input methods, e.g. { pc: "Shift", controller: "LB / L1" }.
+// Both are kept so switching controls loses nothing; the card shows the one
+// the hero's `controls` picks.
 const keys = z.object({
   pc: text(LIMITS.key),
   controller: text(LIMITS.key),
@@ -71,6 +74,7 @@ export const heroDraftSchema = z.object({
   name: text(LIMITS.name),
   alias: text(LIMITS.alias),
   role: z.enum(ROLES),
+  controls: z.enum(CONTROLS),
   abilities: z
     .array(abilitySchema)
     .min(1, "Add at least one ability")
@@ -142,6 +146,7 @@ export function createEmptyHero(): Hero {
     name: "",
     alias: "",
     role: "Duelist",
+    controls: "pc",
     abilities: [
       createEmptyAbility({ pc: "Shift", controller: "LB / L1" }, "Dash"),
       createEmptyAbility({ pc: "E", controller: "RB / R1" }, "Damage"),

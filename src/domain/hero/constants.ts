@@ -20,6 +20,15 @@ export const ABILITY_TYPES = [
 ] as const;
 export type AbilityType = (typeof ABILITY_TYPES)[number];
 
+// Which buttons the hero's card shows. The values match the binding keys
+// ({ pc, controller }), so `keys[controls]` is the binding to show.
+export const CONTROLS = ["pc", "controller"] as const;
+export type Controls = (typeof CONTROLS)[number];
+export const CONTROL_LABELS: Record<Controls, string> = {
+  pc: "Mouse & keyboard",
+  controller: "Controller",
+};
+
 // Suggested bindings, offered as a list. Users can still type any key.
 export const PC_KEYS = [
   "Left Click",
