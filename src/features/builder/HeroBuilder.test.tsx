@@ -26,18 +26,16 @@ describe("HeroBuilder", () => {
     expect(storedHero().role).toBe("Strategist");
   });
 
-  it("sets the accent from the chosen palette and stores the emblem", async () => {
+  it("sets the accent from the chosen palette", async () => {
     const user = userEvent.setup();
     render(<HeroBuilder />);
 
     await user.click(screen.getByRole("radio", { name: "Glacier" }));
-    await user.click(screen.getByRole("radio", { name: "Crown" }));
 
     expect(storedHero().theme).toEqual({
       palette: "glacier",
       accent: PALETTES.glacier.accent,
     });
-    expect(storedHero().emblem).toBe("crown");
     expect(screen.getByLabelText(/custom accent/i)).toHaveValue(
       PALETTES.glacier.accent,
     );

@@ -44,27 +44,6 @@ export const PALETTES: Record<
   shadow: { label: "Shadow", base: "#121212", accent: "#d0d0d0" },
 };
 
-// Emblem IDs. The hero card maps each one to a lucide-react icon.
-export const EMBLEMS = [
-  "flame",
-  "zap",
-  "shield",
-  "sword",
-  "skull",
-  "star",
-  "crown",
-  "eye",
-  "moon",
-  "sun",
-  "snowflake",
-  "leaf",
-  "target",
-  "ghost",
-  "hammer",
-  "gem",
-] as const;
-export type Emblem = (typeof EMBLEMS)[number];
-
 // Existing heroes a concept can team up with. Names only, as plain text.
 export const TEAM_UP_HEROES = [
   "Adam Warlock",

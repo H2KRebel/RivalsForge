@@ -2,7 +2,6 @@ import { z } from "zod";
 import {
   ABILITY_TYPES,
   ATTACK_TYPES,
-  EMBLEMS,
   LIMITS,
   MODES,
   PALETTE_IDS,
@@ -52,7 +51,6 @@ export const heroDraftSchema = z.object({
     palette: z.enum(PALETTE_IDS),
     accent: hexColor,
   }),
-  emblem: z.enum(EMBLEMS),
   // Complex mode only
   stats: z.object({
     health: z.number({ error: "Must be a number" }),
@@ -124,7 +122,6 @@ export function createEmptyHero(): Hero {
     abilities: [emptyAbility("Damage"), emptyAbility("Dash")],
     ultimate: emptyAbility("Damage"),
     theme: { palette: "ember", accent: PALETTES.ember.accent },
-    emblem: "flame",
     stats: { health: 250, speed: 6, difficulty: 2 },
     passive: { name: "", description: "" },
     teamUp: { partner: null, description: "" },

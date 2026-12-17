@@ -2,13 +2,9 @@
 
 import { useId } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
-import { EMBLEM_ICONS } from "@/components/emblemIcons";
-import { EMBLEMS, PALETTE_IDS, PALETTES } from "@/domain/hero/constants";
+import { PALETTE_IDS, PALETTES } from "@/domain/hero/constants";
 import type { Hero } from "@/domain/hero/schema";
 import { FormSection } from "./ui/FormSection";
-
-const choiceClass =
-  "rounded-md border border-line ring-offset-2 ring-offset-panel peer-checked:border-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand";
 
 export function AppearanceFields() {
   const accentId = useId();
@@ -24,7 +20,7 @@ export function AppearanceFields() {
   });
 
   return (
-    <FormSection title="Appearance">
+    <FormSection title="Colour">
       <fieldset>
         <legend className="mb-1.5 text-sm font-medium">Colour theme</legend>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
@@ -36,9 +32,7 @@ export function AppearanceFields() {
                 {...paletteField}
                 className="peer sr-only"
               />
-              <span
-                className={`flex flex-col items-center gap-1.5 p-2 text-xs peer-checked:bg-page ${choiceClass}`}
-              >
+              <span className="flex flex-col items-center gap-1.5 rounded-md border border-line p-2 text-xs ring-offset-2 ring-offset-panel peer-checked:border-brand peer-checked:bg-page peer-focus-visible:ring-2 peer-focus-visible:ring-brand">
                 <span
                   aria-hidden="true"
                   className="size-8 rounded-full border border-white/10"
@@ -65,32 +59,6 @@ export function AppearanceFields() {
         </label>
         <span className="font-mono text-sm text-muted">{accent}</span>
       </div>
-
-      <fieldset>
-        <legend className="mb-1.5 text-sm font-medium">Emblem</legend>
-        <div className="grid grid-cols-6 gap-2 sm:grid-cols-8">
-          {EMBLEMS.map((emblem) => {
-            const Icon = EMBLEM_ICONS[emblem];
-            const label = emblem.charAt(0).toUpperCase() + emblem.slice(1);
-            return (
-              <label key={emblem} className="cursor-pointer" title={label}>
-                <input
-                  type="radio"
-                  value={emblem}
-                  {...register("emblem")}
-                  className="peer sr-only"
-                />
-                <span
-                  className={`flex aspect-square items-center justify-center peer-checked:bg-brand peer-checked:text-page ${choiceClass}`}
-                >
-                  <Icon aria-hidden="true" className="size-5" />
-                  <span className="sr-only">{label}</span>
-                </span>
-              </label>
-            );
-          })}
-        </div>
-      </fieldset>
     </FormSection>
   );
 }
