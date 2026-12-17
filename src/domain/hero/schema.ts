@@ -43,9 +43,9 @@ const hexColor = z
 export const abilitySchema = z.object({
   name: text(LIMITS.abilityName),
   description: text(LIMITS.abilityDescription),
+  keys,
   // Complex mode only
   image,
-  keys,
   type: z.enum(ABILITY_TYPES),
   damage: optionalNumber,
   cooldown: optionalNumber,
@@ -80,8 +80,8 @@ export const heroDraftSchema = z.object({
     palette: z.enum(PALETTE_IDS),
     accent: hexColor,
   }),
-  // Complex mode only
   artwork: image,
+  // Complex mode only
   stats: z.object({
     health: number,
     speed: number,

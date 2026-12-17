@@ -10,7 +10,7 @@ import { buttonClass } from "./ui/styles";
 type Props = {
   path: AbilityPath;
   title: string;
-  /** Complex mode adds an image, bindings, a type and stats. */
+  /** Complex mode adds an image, a type and stats. */
   complex: boolean;
   /** Shown as a Remove button when given. */
   onRemove?: () => void;
@@ -45,7 +45,7 @@ export function AbilityEditor({ path, title, complex, onRemove }: Props) {
         maxLength={LIMITS.abilityName}
         required
       />
-      {complex && <KeyBindingFields path={`${path}.keys`} />}
+      <KeyBindingFields path={`${path}.keys`} />
       <TextField
         name={`${path}.description`}
         label={`${title} description`}

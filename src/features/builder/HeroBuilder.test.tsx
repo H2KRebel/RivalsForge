@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import { MAX_ABILITIES, PALETTES } from "@/domain/hero/constants";
@@ -63,6 +63,16 @@ describe("HeroBuilder", () => {
     expect(screen.getByLabelText(/hero name/i)).toHaveValue("Nightglass");
     expect(storedHero().name).toBe("Nightglass");
     expect(storedHero().passive.name).toBe("Afterimage");
+  });
+
+  it("shows bindings and a hero image upload in Simple mode", () => {
+    render(<HeroBuilder />);
+    const abilityOne = within(screen.getByRole("group", { name: "Ability 1" }));
+
+    expect(abilityOne.getByLabelText("Mouse & keyboard")).toHaveValue("Shift");
+    expect(abilityOne.getByLabelText("Controller")).toHaveValue("LB / L1");
+    expect(screen.getByLabelText("Upload hero image")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Upload ability 1 image")).toBe(null);
   });
 
   it("adds and removes abilities", async () => {

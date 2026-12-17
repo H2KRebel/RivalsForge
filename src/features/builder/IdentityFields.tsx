@@ -1,5 +1,6 @@
 import { LIMITS, ROLES } from "@/domain/hero/constants";
 import { FormSection } from "./ui/FormSection";
+import { ImageField } from "./ui/ImageField";
 import { OptionGroup } from "./ui/OptionGroup";
 import { TextField } from "./ui/TextField";
 import { toOptions } from "./ui/toOptions";
@@ -23,6 +24,12 @@ export function IdentityFields() {
         />
       </div>
       <OptionGroup name="role" legend="Role" options={toOptions(ROLES)} />
+      <ImageField
+        name="artwork"
+        label="Hero image"
+        maxSize={1024}
+        hint="A cut-out character image works best."
+      />
     </FormSection>
   );
 }

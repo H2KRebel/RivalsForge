@@ -6,7 +6,7 @@ import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { heroSchema, type Hero } from "@/domain/hero/schema";
 import { AbilityFields } from "./AbilityFields";
 import { AppearanceFields } from "./AppearanceFields";
-import { ArtworkStatsFields } from "./ArtworkStatsFields";
+import { StatsFields } from "./StatsFields";
 import { IdentityFields } from "./IdentityFields";
 import { ModeToggle } from "./ModeToggle";
 import { PassiveTeamUpFields } from "./PassiveTeamUpFields";
@@ -45,7 +45,7 @@ export function HeroBuilder() {
       >
         <ModeToggle />
         <IdentityFields />
-        {complex && <ArtworkStatsFields />}
+        {complex && <StatsFields />}
         {complex && <PrimaryAttackFields />}
         <AbilityFields complex={complex} />
         {complex && <PassiveTeamUpFields />}
