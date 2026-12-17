@@ -29,7 +29,7 @@ export function HeroCard({ hero, ref }: Props) {
   return (
     <div
       ref={ref}
-      className="w-[600px] overflow-hidden rounded-2xl text-fg"
+      className="relative w-[600px] overflow-hidden rounded-2xl text-fg"
       style={{
         background: `linear-gradient(160deg, ${base} 0%, #0b0d12 75%)`,
         borderTop: `4px solid ${accent}`,

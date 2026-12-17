@@ -49,6 +49,23 @@ describe("HeroPreview", () => {
     expect(downloadCardPng).not.toHaveBeenCalled();
   });
 
+  it("goes back to the form when exporting from the mobile Preview view", async () => {
+    const user = userEvent.setup();
+    render(<HeroBuilder />);
+
+    const editView = screen.getByRole("button", { name: "Edit" });
+    const previewView = screen.getByRole("button", { name: "Preview" });
+    await user.click(previewView);
+    expect(previewView).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(screen.getByRole("button", { name: /export png/i }));
+
+    await vi.waitFor(() =>
+      expect(screen.getByLabelText(/hero name/i)).toHaveFocus(),
+    );
+    expect(editView).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("downloads the card as a PNG named after the hero", async () => {
     const user = userEvent.setup();
     render(<HeroBuilder />);
