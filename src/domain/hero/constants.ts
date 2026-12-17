@@ -97,7 +97,5 @@ export const LIMITS = {
   abilityName: 40,
   abilityDescription: 200,
   teamUpDescription: 200,
-  affiliation: 60,
-  backstory: 1000,
-  voiceLine: 120,
+  key: 12,
 } as const;

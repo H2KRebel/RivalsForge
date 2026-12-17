@@ -43,15 +43,9 @@ describe("hero schema", () => {
     expect(errorPaths(simpleHero())).toEqual([]);
   });
 
-  it("requires a passive name in Complex mode", () => {
-    const hero = { ...simpleHero(), mode: "complex" as const };
-    expect(errorPaths(hero)).toEqual(["passive.name"]);
-  });
-
   it("requires a Team-Up description only when a partner is chosen", () => {
     const hero = simpleHero();
     hero.mode = "complex";
-    hero.passive.name = "Afterimage";
     expect(errorPaths(hero)).toEqual([]);
 
     hero.teamUp.partner = "Storm";
@@ -90,14 +84,23 @@ describe("hero schema", () => {
     expect(errorPaths(hero)).toEqual(["theme.accent"]);
   });
 
+  it("rejects an image that is not a data URL", () => {
+    const hero = simpleHero();
+    hero.artwork = "https://example.com/hero.png";
+    expect(errorPaths(hero)).toEqual(["artwork"]);
+
+    hero.artwork = "data:image/webp;base64,AAAA";
+    expect(errorPaths(hero)).toEqual([]);
+  });
+
   it("keeps Complex values when a hero is in Simple mode", () => {
     const hero = simpleHero();
     hero.passive.name = "Afterimage";
-    hero.lore.voiceLines[0] = "Look closer.";
+    hero.primaryAttack.name = "Glass Shot";
 
     const parsed = heroSchema.parse(hero);
     expect(parsed.mode).toBe("simple");
     expect(parsed.passive.name).toBe("Afterimage");
-    expect(parsed.lore.voiceLines[0]).toBe("Look closer.");
+    expect(parsed.primaryAttack.name).toBe("Glass Shot");
   });
 });

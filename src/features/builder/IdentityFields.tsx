@@ -1,10 +1,8 @@
-import { ATTACK_TYPES, LIMITS, ROLES } from "@/domain/hero/constants";
+import { LIMITS, ROLES } from "@/domain/hero/constants";
 import { FormSection } from "./ui/FormSection";
 import { OptionGroup } from "./ui/OptionGroup";
 import { TextField } from "./ui/TextField";
-
-const toOptions = (values: readonly string[]) =>
-  values.map((value) => ({ value, label: value }));
+import { toOptions } from "./ui/toOptions";
 
 export function IdentityFields() {
   return (
@@ -25,11 +23,6 @@ export function IdentityFields() {
         />
       </div>
       <OptionGroup name="role" legend="Role" options={toOptions(ROLES)} />
-      <OptionGroup
-        name="attackType"
-        legend="Primary attack"
-        options={toOptions(ATTACK_TYPES)}
-      />
     </FormSection>
   );
 }

@@ -17,9 +17,17 @@ import {
 const text = (max: number) =>
   z.string().max(max, `Keep it under ${max} characters`);
 
+const number = z.number({ error: "Must be a number" });
+
 // `null` means "left blank". JSON keeps null but drops undefined, so blank
-// numbers survive localStorage and share links.
-const optionalNumber = z.number({ error: "Must be a number" }).nullable();
+// values survive localStorage and share links.
+const optionalNumber = number.nullable();
+
+// Uploaded images are stored as data URLs (the image itself, as text).
+const image = z
+  .string()
+  .startsWith("data:image/", "Must be an image")
+  .nullable();
 
 const hexColor = z
   .string()
@@ -29,11 +37,23 @@ export const abilitySchema = z.object({
   name: text(LIMITS.abilityName),
   description: text(LIMITS.abilityDescription),
   // Complex mode only
+  image,
+  key: text(LIMITS.key),
   type: z.enum(ABILITY_TYPES),
   damage: optionalNumber,
   cooldown: optionalNumber,
   range: optionalNumber,
   duration: optionalNumber,
+});
+
+export const primaryAttackSchema = z.object({
+  name: text(LIMITS.abilityName),
+  description: text(LIMITS.abilityDescription),
+  type: z.enum(ATTACK_TYPES),
+  key: text(LIMITS.key),
+  damage: optionalNumber,
+  range: optionalNumber,
+  ammo: optionalNumber,
 });
 
 // Any hero the user could have mid-edit. Used to load drafts and share links,
@@ -44,7 +64,6 @@ export const heroDraftSchema = z.object({
   name: text(LIMITS.name),
   alias: text(LIMITS.alias),
   role: z.enum(ROLES),
-  attackType: z.enum(ATTACK_TYPES),
   abilities: z.tuple([abilitySchema, abilitySchema]),
   ultimate: abilitySchema,
   theme: z.object({
@@ -52,11 +71,13 @@ export const heroDraftSchema = z.object({
     accent: hexColor,
   }),
   // Complex mode only
+  artwork: image,
   stats: z.object({
-    health: z.number({ error: "Must be a number" }),
-    speed: z.number({ error: "Must be a number" }),
+    health: number,
+    speed: number,
     difficulty: z.number().int().min(1).max(5),
   }),
+  primaryAttack: primaryAttackSchema,
   passive: z.object({
     name: text(LIMITS.abilityName),
     description: text(LIMITS.abilityDescription),
@@ -65,21 +86,12 @@ export const heroDraftSchema = z.object({
     partner: z.enum(TEAM_UP_HEROES).nullable(),
     description: text(LIMITS.teamUpDescription),
   }),
-  lore: z.object({
-    backstory: text(LIMITS.backstory),
-    affiliation: text(LIMITS.affiliation),
-    voiceLines: z.tuple([
-      text(LIMITS.voiceLine),
-      text(LIMITS.voiceLine),
-      text(LIMITS.voiceLine),
-    ]),
-  }),
 });
 
 export type Hero = z.infer<typeof heroDraftSchema>;
 export type Ability = z.infer<typeof abilitySchema>;
 
-// A finished hero: the draft shape plus the required fields for its mode.
+// A finished hero: the draft shape plus the fields a card can't do without.
 export const heroSchema = heroDraftSchema.superRefine((hero, ctx) => {
   const required = (value: string, path: (string | number)[]) => {
     if (value.trim() === "") {
@@ -93,17 +105,16 @@ export const heroSchema = heroDraftSchema.superRefine((hero, ctx) => {
   );
   required(hero.ultimate.name, ["ultimate", "name"]);
 
-  if (hero.mode === "complex") {
-    required(hero.passive.name, ["passive", "name"]);
-    if (hero.teamUp.partner !== null) {
-      required(hero.teamUp.description, ["teamUp", "description"]);
-    }
+  if (hero.mode === "complex" && hero.teamUp.partner !== null) {
+    required(hero.teamUp.description, ["teamUp", "description"]);
   }
 });
 
-const emptyAbility = (type: AbilityType): Ability => ({
+const emptyAbility = (key: string, type: AbilityType): Ability => ({
   name: "",
   description: "",
+  image: null,
+  key,
   type,
   damage: null,
   cooldown: null,
@@ -118,13 +129,21 @@ export function createEmptyHero(): Hero {
     name: "",
     alias: "",
     role: "Duelist",
-    attackType: "Projectile",
-    abilities: [emptyAbility("Damage"), emptyAbility("Dash")],
-    ultimate: emptyAbility("Damage"),
+    abilities: [emptyAbility("Shift", "Dash"), emptyAbility("E", "Damage")],
+    ultimate: emptyAbility("Q", "Damage"),
     theme: { palette: "ember", accent: PALETTES.ember.accent },
+    artwork: null,
     stats: { health: 250, speed: 6, difficulty: 2 },
+    primaryAttack: {
+      name: "",
+      description: "",
+      type: "Projectile",
+      key: "LMB",
+      damage: null,
+      range: null,
+      ammo: null,
+    },
     passive: { name: "", description: "" },
     teamUp: { partner: null, description: "" },
-    lore: { backstory: "", affiliation: "", voiceLines: ["", "", ""] },
   };
 }
