@@ -7,7 +7,7 @@ import type { TextPath } from "../types";
 import { inputClass, labelClass } from "./styles";
 
 type Props = {
-  name: TextPath | "teamUp.partner";
+  name: TextPath | `teamUps.${number}.partner`;
   label: string;
   options: readonly string[];
   /** Adds a first "nothing chosen" option, stored as null. */

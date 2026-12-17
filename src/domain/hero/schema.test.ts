@@ -44,13 +44,38 @@ describe("hero schema", () => {
     expect(errorPaths(simpleHero())).toEqual([]);
   });
 
-  it("requires a Team-Up description only when a partner is chosen", () => {
+  it("requires a Team-Up name only when a partner is chosen", () => {
     const hero = simpleHero();
-    hero.mode = "complex";
     expect(errorPaths(hero)).toEqual([]);
 
-    hero.teamUp.partner = "Storm";
-    expect(errorPaths(hero)).toEqual(["teamUp.description"]);
+    hero.teamUps[1].partner = "Storm";
+    expect(errorPaths(hero)).toEqual(["teamUps.1.name"]);
+  });
+
+  it("has exactly two Team-Up slots", () => {
+    const hero = simpleHero();
+    hero.teamUps = hero.teamUps.slice(0, 1);
+    expect(errorPaths(hero)).toEqual(["teamUps"]);
+  });
+
+  it("requires a secondary attack name only when it is switched on", () => {
+    const hero = simpleHero();
+    expect(errorPaths(hero)).toEqual([]);
+
+    hero.secondaryAttack.enabled = true;
+    expect(errorPaths(hero)).toEqual(["secondaryAttack.name"]);
+  });
+
+  it("lets two abilities share a key with different stances", () => {
+    const hero = simpleHero();
+    hero.abilities[0].keys.pc = "Space";
+    hero.abilities[0].stance = "On the ground";
+    hero.abilities[1].keys.pc = "Space";
+    hero.abilities[1].stance = "In flight";
+    expect(errorPaths(hero)).toEqual([]);
+
+    hero.abilities[1].stance = "x".repeat(LIMITS.stance + 1);
+    expect(errorPaths(hero)).toEqual(["abilities.1.stance"]);
   });
 
   it("enforces character limits", () => {
@@ -110,12 +135,20 @@ describe("hero schema", () => {
 
   it("keeps Complex values when a hero is in Simple mode", () => {
     const hero = simpleHero();
-    hero.passive.name = "Afterimage";
-    hero.primaryAttack.name = "Glass Shot";
+    hero.stats.health = 300;
+    hero.abilities[0].cooldown = 8;
 
     const parsed = heroSchema.parse(hero);
     expect(parsed.mode).toBe("simple");
-    expect(parsed.passive.name).toBe("Afterimage");
-    expect(parsed.primaryAttack.name).toBe("Glass Shot");
+    expect(parsed.stats.health).toBe(300);
+    expect(parsed.abilities[0].cooldown).toBe(8);
+  });
+
+  it("requires a second passive name only when it is switched on", () => {
+    const hero = simpleHero();
+    expect(errorPaths(hero)).toEqual([]);
+
+    hero.secondPassive.enabled = true;
+    expect(errorPaths(hero)).toEqual(["secondPassive.name"]);
   });
 });

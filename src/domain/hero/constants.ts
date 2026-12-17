@@ -141,6 +141,7 @@ export type TeamUpHero = (typeof TEAM_UP_HEROES)[number];
 
 // How many regular abilities a hero can have (the ultimate is separate).
 export const MAX_ABILITIES = 10;
+export const TEAM_UP_SLOTS = 2;
 
 // Character limits, kept in one place so forms and the schema agree.
 export const LIMITS = {
@@ -149,5 +150,6 @@ export const LIMITS = {
   abilityName: 40,
   abilityDescription: 200,
   teamUpDescription: 200,
+  stance: 30,
   key: 20,
 } as const;

@@ -17,11 +17,12 @@ import { HeroPreview } from "@/features/hero-card/HeroPreview";
 import { takeSharedHero } from "@/features/share/shareLink";
 import { AbilityFields } from "./AbilityFields";
 import { AppearanceFields } from "./AppearanceFields";
+import { AttackFields } from "./AttackFields";
 import { StatsFields } from "./StatsFields";
 import { IdentityFields } from "./IdentityFields";
 import { ModeToggle } from "./ModeToggle";
-import { PassiveTeamUpFields } from "./PassiveTeamUpFields";
-import { PrimaryAttackFields } from "./PrimaryAttackFields";
+import { PassiveFields } from "./PassiveFields";
+import { TeamUpFields } from "./TeamUpFields";
 import { useBuilderStore } from "./store";
 import { buttonClass } from "./ui/styles";
 
@@ -173,9 +174,10 @@ function BuilderForm({ focusName, onNewHero }: BuilderFormProps) {
           </div>
           <IdentityFields />
           {complex && <StatsFields />}
-          <PrimaryAttackFields complex={complex} />
+          <AttackFields complex={complex} />
           <AbilityFields complex={complex} />
-          {complex && <PassiveTeamUpFields />}
+          <PassiveFields />
+          <TeamUpFields complex={complex} />
           <AppearanceFields />
         </form>
 

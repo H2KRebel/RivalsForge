@@ -44,7 +44,7 @@ describe("HeroBuilder", () => {
   it("keeps every value when switching modes back and forth", async () => {
     // A Complex-only value that Simple mode doesn't show.
     const hero = createEmptyHero();
-    hero.passive.name = "Afterimage";
+    hero.stats.health = 300;
     useBuilderStore.setState({ hero });
 
     const user = userEvent.setup();
@@ -53,22 +53,26 @@ describe("HeroBuilder", () => {
 
     await user.click(screen.getByRole("radio", { name: "Complex" }));
     expect(storedHero().mode).toBe("complex");
-    expect(screen.getByLabelText(/passive name/i)).toHaveValue("Afterimage");
+    expect(screen.getByLabelText(/health/i)).toHaveValue(300);
 
     await user.click(screen.getByRole("radio", { name: "Simple" }));
     expect(storedHero().mode).toBe("simple");
-    expect(screen.queryByRole("group", { name: "Attack type" })).toBe(null);
+    expect(screen.queryByRole("group", { name: "Primary attack type" })).toBe(
+      null,
+    );
     expect(screen.getByLabelText(/hero name/i)).toHaveValue("Nightglass");
     expect(storedHero().name).toBe("Nightglass");
-    expect(storedHero().passive.name).toBe("Afterimage");
+    expect(storedHero().stats.health).toBe(300);
   });
 
   it("shows the attack, bindings and a hero image upload in Simple mode", () => {
     render(<HeroBuilder />);
     const abilityOne = within(screen.getByRole("group", { name: "Ability 1" }));
 
-    expect(screen.getByLabelText("Attack name")).toBeInTheDocument();
-    expect(screen.getByLabelText("Attack key")).toHaveValue("Left Click");
+    expect(screen.getByLabelText("Primary attack name")).toBeInTheDocument();
+    expect(screen.getByLabelText("Primary attack key")).toHaveValue(
+      "Left Click",
+    );
     expect(abilityOne.getByLabelText("Ability 1 key")).toHaveValue("Shift");
     expect(screen.getByLabelText("Upload hero image")).toBeInTheDocument();
     expect(screen.queryByLabelText("Upload ability 1 image")).toBe(null);
@@ -136,5 +140,89 @@ describe("HeroBuilder", () => {
 
     expect(await screen.findByText("Required")).toBeInTheDocument();
     expect(name).toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("adds a secondary attack on Right Click", async () => {
+    const user = userEvent.setup();
+    render(<HeroBuilder />);
+    expect(screen.queryByLabelText(/secondary attack name/i)).toBe(null);
+
+    await user.click(screen.getByLabelText(/add a secondary attack/i));
+    expect(screen.getByLabelText("Secondary attack key")).toHaveValue(
+      "Right Click",
+    );
+    await user.type(
+      screen.getByLabelText(/secondary attack name/i),
+      "Shard Burst",
+    );
+
+    expect(storedHero().secondaryAttack).toMatchObject({
+      enabled: true,
+      name: "Shard Burst",
+    });
+  });
+
+  it("shows a Team-Up's fields once its partner is chosen", async () => {
+    const user = userEvent.setup();
+    render(<HeroBuilder />);
+    const partner = screen.getByLabelText("Team-Up 2 partner");
+    expect(screen.queryByLabelText(/team-up 2 name/i)).toBe(null);
+
+    await user.selectOptions(partner, "Storm");
+    expect(screen.getByLabelText("Team-Up 2 key")).toHaveValue("X");
+    await user.click(screen.getByLabelText(/team-up 2 name/i));
+    await user.tab();
+    expect(await screen.findByText("Required")).toBeInTheDocument();
+    expect(screen.queryByLabelText(/team-up 1 name/i)).toBe(null);
+
+    await user.selectOptions(partner, "No Team-Up");
+    expect(storedHero().teamUps[1].partner).toBe(null);
+    expect(screen.queryByLabelText(/team-up 2 name/i)).toBe(null);
+  });
+
+  it("stores two Team-Ups", async () => {
+    const user = userEvent.setup();
+    render(<HeroBuilder />);
+
+    await user.selectOptions(
+      screen.getByLabelText("Team-Up 1 partner"),
+      "Storm",
+    );
+    await user.type(screen.getByLabelText(/team-up 1 name/i), "Thunderglass");
+    await user.selectOptions(
+      screen.getByLabelText("Team-Up 2 partner"),
+      "Groot",
+    );
+    await user.type(screen.getByLabelText(/team-up 2 name/i), "Rootshard");
+
+    expect(storedHero().teamUps.map((teamUp) => teamUp.name)).toEqual([
+      "Thunderglass",
+      "Rootshard",
+    ]);
+  });
+
+  it("stores a stance so two abilities can share a key", async () => {
+    const user = userEvent.setup();
+    render(<HeroBuilder />);
+
+    await user.type(screen.getByLabelText("Ability 1 stance"), "In flight");
+
+    expect(storedHero().abilities[0].stance).toBe("In flight");
+  });
+
+  it("adds a passive in Simple mode, and an optional second one", async () => {
+    const user = userEvent.setup();
+    render(<HeroBuilder />);
+
+    await user.type(screen.getByLabelText("Passive name"), "Afterimage");
+    expect(screen.queryByLabelText(/second passive name/i)).toBe(null);
+    await user.click(screen.getByLabelText(/add a second passive/i));
+    await user.type(screen.getByLabelText(/second passive name/i), "Glassmind");
+
+    expect(storedHero().passive.name).toBe("Afterimage");
+    expect(storedHero().secondPassive).toMatchObject({
+      enabled: true,
+      name: "Glassmind",
+    });
   });
 });

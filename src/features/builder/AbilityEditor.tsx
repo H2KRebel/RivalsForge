@@ -45,7 +45,15 @@ export function AbilityEditor({ path, title, complex, onRemove }: Props) {
         maxLength={LIMITS.abilityName}
         required
       />
-      <KeyBindingField path={`${path}.keys`} title={title} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <KeyBindingField path={`${path}.keys`} title={title} />
+        <TextField
+          name={`${path}.stance`}
+          label={`${title} stance`}
+          maxLength={LIMITS.stance}
+          placeholder="e.g. In flight"
+        />
+      </div>
       <TextField
         name={`${path}.description`}
         label={`${title} description`}

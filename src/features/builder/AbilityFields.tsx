@@ -24,6 +24,10 @@ export function AbilityFields({ complex }: Props) {
 
   return (
     <FormSection title="Abilities">
+      <p className="text-sm text-muted">
+        Two abilities can share a key: give each one a stance, like &ldquo;In
+        flight&rdquo; and &ldquo;On the ground&rdquo;.
+      </p>
       {fields.map((field, index) => (
         <AbilityEditor
           key={field.id}

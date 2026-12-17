@@ -5,6 +5,21 @@ All notable changes to RivalsForge are listed here. The format follows
 
 ## [Unreleased]
 
+### Secondary attack, Team-Up and shared keys (2026-12-17)
+
+#### Added
+
+- Optional secondary attack (Right Click / LT by default), switched on with a checkbox. It needs a name when it's on, and the card shows it under "Attacks"
+- Two Team-Up slots in both modes, each with a partner hero, name, key and description, plus a cooldown in Complex mode. Each needs a name once its partner is picked, and the card lists every Team-Up that has a partner
+- Stance for each ability (e.g. "In flight"), so two abilities can share a key; the card shows the stance next to the name
+- Passives section in both modes, with an optional second passive (switched on with a checkbox; it needs a name when it's on)
+
+#### Changed
+
+- The attack fields are now labelled "Primary attack …" and sit in an "Attacks" section
+- Passive and Team-Up are separate sections, and both are now in Simple mode too
+- A Team-Up now needs a name instead of a description
+
 ### Phase 5: Drafts and share links (2026-12-17)
 
 #### Added

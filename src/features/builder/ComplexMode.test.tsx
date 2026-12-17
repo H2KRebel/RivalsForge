@@ -63,19 +63,17 @@ describe("HeroBuilder in Complex mode", () => {
     expect(storedHero().stats.difficulty).toBe(4);
   });
 
-  it("asks for a combo description once a Team-Up partner is chosen", async () => {
+  it("adds a cooldown to the Team-Up", async () => {
     const user = userEvent.setup();
     render(<HeroBuilder />);
-    const partner = screen.getByLabelText(/partner hero/i);
 
-    await user.selectOptions(partner, "Storm");
-    expect(storedHero().teamUp.partner).toBe("Storm");
+    await user.selectOptions(
+      screen.getByLabelText("Team-Up 1 partner"),
+      "Storm",
+    );
+    const teamUp = within(screen.getByRole("group", { name: "Team-Up 1" }));
+    await user.type(teamUp.getByLabelText(/cooldown/i), "18");
 
-    await user.click(screen.getByLabelText(/what the combo does/i));
-    await user.tab();
-    expect(await screen.findByText("Required")).toBeInTheDocument();
-
-    await user.selectOptions(partner, "No Team-Up");
-    expect(storedHero().teamUp.partner).toBe(null);
+    expect(storedHero().teamUps[0].cooldown).toBe(18);
   });
 });

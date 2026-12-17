@@ -11,6 +11,8 @@ type Props = {
   icon: ReactNode;
   image?: string | null;
   binding?: Binding;
+  /** When the move fires if it shares a key, e.g. "In flight". */
+  stance?: string;
   /** A small label next to the name, e.g. the ability type. */
   tag?: string;
   stats?: Stat[];
@@ -30,6 +32,7 @@ export function MoveRow({
   icon,
   image,
   binding,
+  stance,
   tag,
   stats = [],
   accent,
@@ -62,13 +65,22 @@ export function MoveRow({
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="flex flex-wrap items-baseline gap-x-2">
+        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
           <h4
             className="font-black tracking-wide wrap-break-word uppercase"
             style={highlight ? { color: accent } : undefined}
           >
             {name || <span className="text-muted">{fallbackName}</span>}
           </h4>
+          {stance && (
+            <span
+              className="rounded-sm border px-1.5 text-[10px] font-bold tracking-wider uppercase"
+              style={{ borderColor: accent, color: accent }}
+            >
+              <span className="sr-only">Stance: </span>
+              {stance}
+            </span>
+          )}
           {tag && (
             <span
               className="text-[10px] font-bold tracking-wider uppercase"

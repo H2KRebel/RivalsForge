@@ -6,13 +6,14 @@ import {
   Keyboard,
   Sparkles,
   Star,
+  Target,
   Users,
   Zap,
 } from "lucide-react";
 import type { ReactNode, Ref } from "react";
 import { CONTROL_LABELS, PALETTES } from "@/domain/hero/constants";
 import type { Ability, Hero } from "@/domain/hero/schema";
-import { abilityStats, attackStats } from "./cardStats";
+import { abilityStats, attackStats, teamUpStats } from "./cardStats";
 import type { Binding } from "./Chips";
 import { MoveRow } from "./MoveRow";
 
@@ -28,6 +29,14 @@ export function HeroCard({ hero, ref }: Props) {
   const complex = hero.mode === "complex";
   const base = PALETTES[hero.theme.palette].base;
   const accent = hero.theme.accent;
+  const { primaryAttack, secondaryAttack } = hero;
+  const teamUps = hero.teamUps.filter((teamUp) => teamUp.partner !== null);
+  const passives = [
+    ...(hero.passive.name ? [hero.passive] : []),
+    ...(hero.secondPassive.enabled ? [hero.secondPassive] : []),
+  ];
+  const showPrimary = primaryAttack.name !== "";
+  const showSecondary = secondaryAttack.enabled;
   // Each move shows only the binding for the hero's chosen controls.
   const bind = (keys: Ability["keys"]): Binding => ({
     controls: hero.controls,
@@ -77,18 +86,32 @@ export function HeroCard({ hero, ref }: Props) {
       </header>
 
       <div className="flex flex-col gap-6 px-6 pb-6">
-        {hero.primaryAttack.name && (
-          <CardSection title="Primary attack" accent={accent}>
-            <MoveRow
-              name={hero.primaryAttack.name}
-              fallbackName="Unnamed attack"
-              description={hero.primaryAttack.description}
-              icon={<Crosshair aria-hidden="true" className="size-6" />}
-              binding={bind(hero.primaryAttack.keys)}
-              tag={complex ? hero.primaryAttack.type : undefined}
-              stats={complex ? attackStats(hero.primaryAttack) : []}
-              accent={accent}
-            />
+        {(showPrimary || showSecondary) && (
+          <CardSection title="Attacks" accent={accent}>
+            {showPrimary && (
+              <MoveRow
+                name={primaryAttack.name}
+                fallbackName="Unnamed attack"
+                description={primaryAttack.description}
+                icon={<Crosshair aria-hidden="true" className="size-6" />}
+                binding={bind(primaryAttack.keys)}
+                tag={complex ? primaryAttack.type : undefined}
+                stats={complex ? attackStats(primaryAttack) : []}
+                accent={accent}
+              />
+            )}
+            {showSecondary && (
+              <MoveRow
+                name={secondaryAttack.name}
+                fallbackName="Unnamed attack"
+                description={secondaryAttack.description}
+                icon={<Target aria-hidden="true" className="size-6" />}
+                binding={bind(secondaryAttack.keys)}
+                tag={complex ? secondaryAttack.type : undefined}
+                stats={complex ? attackStats(secondaryAttack) : []}
+                accent={accent}
+              />
+            )}
           </CardSection>
         )}
 
@@ -102,6 +125,7 @@ export function HeroCard({ hero, ref }: Props) {
               icon={index + 1}
               image={complex ? ability.image : null}
               binding={bind(ability.keys)}
+              stance={ability.stance}
               tag={complex ? ability.type : undefined}
               stats={complex ? abilityStats(ability) : []}
               accent={accent}
@@ -117,6 +141,7 @@ export function HeroCard({ hero, ref }: Props) {
             icon={<Zap aria-hidden="true" className="size-6" />}
             image={complex ? hero.ultimate.image : null}
             binding={bind(hero.ultimate.keys)}
+            stance={hero.ultimate.stance}
             tag={complex ? hero.ultimate.type : undefined}
             stats={complex ? abilityStats(hero.ultimate) : []}
             accent={accent}
@@ -124,27 +149,42 @@ export function HeroCard({ hero, ref }: Props) {
           />
         </CardSection>
 
-        {complex && hero.passive.name && (
-          <CardSection title="Passive" accent={accent}>
-            <MoveRow
-              name={hero.passive.name}
-              fallbackName="Unnamed passive"
-              description={hero.passive.description}
-              icon={<Sparkles aria-hidden="true" className="size-6" />}
-              accent={accent}
-            />
+        {passives.length > 0 && (
+          <CardSection
+            title={passives.length > 1 ? "Passives" : "Passive"}
+            accent={accent}
+          >
+            {passives.map((passive, index) => (
+              <MoveRow
+                key={index}
+                name={passive.name}
+                fallbackName="Unnamed passive"
+                description={passive.description}
+                icon={<Sparkles aria-hidden="true" className="size-6" />}
+                accent={accent}
+              />
+            ))}
           </CardSection>
         )}
 
-        {complex && hero.teamUp.partner && (
-          <CardSection title="Team-Up" accent={accent}>
-            <MoveRow
-              name={`With ${hero.teamUp.partner}`}
-              fallbackName="Team-Up"
-              description={hero.teamUp.description}
-              icon={<Users aria-hidden="true" className="size-6" />}
-              accent={accent}
-            />
+        {teamUps.length > 0 && (
+          <CardSection
+            title={teamUps.length > 1 ? "Team-Ups" : "Team-Up"}
+            accent={accent}
+          >
+            {teamUps.map((teamUp, index) => (
+              <MoveRow
+                key={index}
+                name={teamUp.name}
+                fallbackName="Unnamed Team-Up"
+                description={teamUp.description}
+                icon={<Users aria-hidden="true" className="size-6" />}
+                binding={bind(teamUp.keys)}
+                tag={`With ${teamUp.partner}`}
+                stats={complex ? teamUpStats(teamUp) : []}
+                accent={accent}
+              />
+            ))}
           </CardSection>
         )}
       </div>

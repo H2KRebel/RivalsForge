@@ -1,4 +1,4 @@
-import type { Ability, Hero } from "@/domain/hero/schema";
+import type { Ability, Attack, TeamUp } from "@/domain/hero/schema";
 
 export type Stat = { label: string; value: string };
 
@@ -13,8 +13,11 @@ export const abilityStats = (ability: Ability): Stat[] => [
   ...stat("Duration", ability.duration, "s"),
 ];
 
-export const attackStats = (attack: Hero["primaryAttack"]): Stat[] => [
+export const attackStats = (attack: Attack): Stat[] => [
   ...stat("Damage", attack.damage),
   ...stat("Range", attack.range, "m"),
   ...stat("Ammo", attack.ammo),
 ];
+
+export const teamUpStats = (teamUp: TeamUp): Stat[] =>
+  stat("Cooldown", teamUp.cooldown, "s");
