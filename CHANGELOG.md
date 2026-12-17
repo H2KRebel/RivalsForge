@@ -5,6 +5,20 @@ All notable changes to RivalsForge are listed here. The format follows
 
 ## [Unreleased]
 
+### Phase 5: Drafts and share links (2026-12-17)
+
+#### Added
+
+- Auto-saved draft: the hero is saved in the browser as you type and comes back after a reload. A saved draft is checked against the hero schema before it's used
+- Copy link: puts the hero in the link (compressed with lz-string, after `#hero=`). Opening the link loads that hero; uploaded images aren't included
+- New hero button: asks first, then clears the hero but keeps the mode and controls
+- Tests for drafts, share links and New hero
+
+#### Changed
+
+- The live preview sits beside the form from 1024px wide (was 1280px), scaled to fit; the Edit/Preview toggle is now only for narrower screens
+- The builder renders only in the browser (`use(browser())`), because it starts from the saved draft
+
 ### Mobile layout and controls (2026-12-17)
 
 #### Added

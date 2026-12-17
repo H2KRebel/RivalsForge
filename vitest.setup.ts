@@ -12,4 +12,6 @@ globalThis.ResizeObserver ??= class {
 // Unmount rendered components between tests so they don't leak into each other.
 afterEach(() => {
   cleanup();
+  // The saved draft lives in localStorage; start every test without one.
+  localStorage.clear();
 });

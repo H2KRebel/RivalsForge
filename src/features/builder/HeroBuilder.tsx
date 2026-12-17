@@ -1,11 +1,20 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
+import { FilePlus } from "lucide-react";
+import {
+  use,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { browser, flushSync } from "react-dom";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
-import { heroSchema, type Hero } from "@/domain/hero/schema";
+import { createEmptyHero, heroSchema, type Hero } from "@/domain/hero/schema";
 import { HeroPreview } from "@/features/hero-card/HeroPreview";
+import { takeSharedHero } from "@/features/share/shareLink";
 import { AbilityFields } from "./AbilityFields";
 import { AppearanceFields } from "./AppearanceFields";
 import { StatsFields } from "./StatsFields";
@@ -14,6 +23,7 @@ import { ModeToggle } from "./ModeToggle";
 import { PassiveTeamUpFields } from "./PassiveTeamUpFields";
 import { PrimaryAttackFields } from "./PrimaryAttackFields";
 import { useBuilderStore } from "./store";
+import { buttonClass } from "./ui/styles";
 
 type View = "edit" | "preview";
 
@@ -23,7 +33,60 @@ const VIEWS: readonly { value: View; label: string }[] = [
 ];
 
 export function HeroBuilder() {
-  // Below the xl breakpoint only one panel fits, so a toggle picks which.
+  // The builder starts from browser-only data (the saved draft, or a share
+  // link), so it isn't prerendered: the page's loading message shows until
+  // it renders in the browser.
+  use(browser("The builder starts from a draft saved in localStorage."));
+
+  // Loading a whole hero puts it in the store and remounts the form (a new
+  // key), so the form starts fresh from it like it does on page load.
+  const [loaded, setLoaded] = useState({ key: 0, focusName: false });
+
+  const loadHero = useCallback((hero: Hero, focusName: boolean) => {
+    useBuilderStore.getState().setHero(hero);
+    setLoaded((current) => ({ key: current.key + 1, focusName }));
+  }, []);
+
+  // A share link opens its hero in place of the draft: on page load, and
+  // when a link is pasted into a tab that already has the builder open. A
+  // layout effect, so the draft never flashes up before the shared hero.
+  useLayoutEffect(() => {
+    function openSharedHero() {
+      const shared = takeSharedHero();
+      if (shared) loadHero(shared, false);
+    }
+    openSharedHero();
+    window.addEventListener("hashchange", openSharedHero);
+    return () => window.removeEventListener("hashchange", openSharedHero);
+  }, [loadHero]);
+
+  function startNewHero() {
+    const sure = window.confirm(
+      "Start a new hero? This clears the one you're working on.",
+    );
+    if (!sure) return;
+    // Keep the mode and controls the user picked; clear everything else.
+    const { mode, controls } = useBuilderStore.getState().hero;
+    loadHero({ ...createEmptyHero(), mode, controls }, true);
+  }
+
+  return (
+    <BuilderForm
+      key={loaded.key}
+      focusName={loaded.focusName}
+      onNewHero={startNewHero}
+    />
+  );
+}
+
+type BuilderFormProps = {
+  /** Put the cursor in Hero name once the form appears. */
+  focusName: boolean;
+  onNewHero: () => void;
+};
+
+function BuilderForm({ focusName, onNewHero }: BuilderFormProps) {
+  // Below the lg breakpoint only one panel fits, so a toggle picks which.
   const [view, setView] = useState<View>("edit");
   const containerRef = useRef<HTMLDivElement>(null);
   const form = useForm<Hero>({
@@ -45,6 +108,10 @@ export function HeroBuilder() {
       },
     });
   }, [form]);
+
+  useEffect(() => {
+    if (focusName) form.setFocus("name");
+  }, [focusName, form]);
 
   function showView(next: View) {
     flushSync(() => setView(next));
@@ -68,12 +135,12 @@ export function HeroBuilder() {
     <FormProvider {...form}>
       <div
         ref={containerRef}
-        className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_600px]"
+        className="grid grid-cols-1 gap-8 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_600px]"
       >
         <div
           role="group"
           aria-label="Show"
-          className="sticky top-0 z-10 -mx-4 -mb-4 flex gap-2 bg-page/95 px-4 py-2 backdrop-blur xl:hidden"
+          className="sticky top-0 z-10 -mx-4 -mb-4 flex gap-2 bg-page/95 px-4 py-2 backdrop-blur lg:hidden"
         >
           {VIEWS.map(({ value, label }) => (
             <button
@@ -91,9 +158,19 @@ export function HeroBuilder() {
         <form
           noValidate
           onSubmit={(event) => event.preventDefault()}
-          className={`flex-col gap-6 ${view === "edit" ? "flex" : "hidden xl:flex"}`}
+          className={`min-w-0 flex-col gap-6 ${view === "edit" ? "flex" : "hidden lg:flex"}`}
         >
-          <ModeToggle />
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <ModeToggle />
+            <button
+              type="button"
+              onClick={onNewHero}
+              className={`flex items-center gap-1.5 ${buttonClass}`}
+            >
+              <FilePlus aria-hidden="true" className="size-4" />
+              New hero
+            </button>
+          </div>
           <IdentityFields />
           {complex && <StatsFields />}
           <PrimaryAttackFields complex={complex} />
@@ -103,7 +180,7 @@ export function HeroBuilder() {
         </form>
 
         <aside
-          className={`min-w-0 xl:sticky xl:top-6 xl:block xl:max-h-[calc(100vh-3rem)] xl:self-start xl:overflow-y-auto ${view === "preview" ? "" : "hidden"}`}
+          className={`min-w-0 lg:sticky lg:top-6 lg:block lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto ${view === "preview" ? "" : "hidden"}`}
         >
           <HeroPreview onInvalid={showErrors} />
         </aside>
