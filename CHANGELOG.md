@@ -16,6 +16,8 @@ All notable changes to RivalsForge are listed here. The format follows
 - Number, dropdown, image upload and star rating fields (#11)
 - Uploaded images are shrunk in the browser (256px icons, 1024px artwork) so drafts stay small (#11)
 - Tests for Complex mode numbers, images, pickers and Team-Up (#13)
+- Mouse & keyboard and controller bindings for each ability, the ultimate and the primary attack, with a list of common keys and buttons (#14)
+- Add and remove abilities, from 1 up to 10, plus the ultimate (#15)
 
 #### Changed
 
