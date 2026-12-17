@@ -5,6 +5,27 @@ All notable changes to RivalsForge are listed here. The format follows
 
 ## [Unreleased]
 
+### Phase 3: Complex mode (2026-12-17)
+
+#### Added
+
+- Primary attack: name, key, type (Hitscan, Projectile, Melee or Beam), description, damage, range and ammo (#12)
+- Ability details: uploaded image, key, type, damage, cooldown, range and duration for both abilities and the ultimate (#12)
+- Hero artwork upload, health, movement speed and a 1–5 star difficulty (#12)
+- Passive and a Team-Up with an existing hero (name only, as plain text) (#12)
+- Number, dropdown, image upload and star rating fields (#11)
+- Uploaded images are shrunk in the browser (256px icons, 1024px artwork) so drafts stay small (#11)
+- Tests for Complex mode numbers, images, pickers and Team-Up (#13)
+
+#### Changed
+
+- Primary attack type moved from Simple mode into the Complex primary attack (#10)
+- A passive is optional; Complex mode only requires a combo description once a Team-Up partner is chosen (#10)
+
+#### Removed
+
+- Lore (backstory, affiliation and voice lines) (#10)
+
 ### Phase 2: Builder state and Simple mode (2026-12-17)
 
 #### Added
