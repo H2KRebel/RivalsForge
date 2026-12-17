@@ -1,0 +1,212 @@
+import {
+  Crosshair,
+  Gauge,
+  Heart,
+  Sparkles,
+  Star,
+  Users,
+  Zap,
+} from "lucide-react";
+import type { ReactNode, Ref } from "react";
+import { PALETTES } from "@/domain/hero/constants";
+import type { Hero } from "@/domain/hero/schema";
+import { abilityStats, attackStats } from "./cardStats";
+import { MoveRow } from "./MoveRow";
+
+type Props = {
+  hero: Hero;
+  /** The card's root element, used for PNG export. */
+  ref?: Ref<HTMLDivElement>;
+};
+
+// The hero laid out as an ability sheet. Fixed width, so every export is the
+// same size. Complex-only details appear only in Complex mode.
+export function HeroCard({ hero, ref }: Props) {
+  const complex = hero.mode === "complex";
+  const base = PALETTES[hero.theme.palette].base;
+  const accent = hero.theme.accent;
+
+  return (
+    <div
+      ref={ref}
+      className="w-[600px] overflow-hidden rounded-2xl text-fg"
+      style={{
+        background: `linear-gradient(160deg, ${base} 0%, #0b0d12 75%)`,
+        borderTop: `4px solid ${accent}`,
+      }}
+    >
+      <header className="relative flex min-h-56 items-end p-6">
+        {hero.artwork ? (
+          // eslint-disable-next-line @next/next/no-img-element -- a local data URL; html-to-image needs a plain <img>
+          <img
+            src={hero.artwork}
+            alt=""
+            className="absolute right-0 bottom-0 h-full max-w-[55%] object-contain object-bottom"
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="absolute right-6 bottom-0 text-[10rem] leading-none font-black opacity-10"
+            style={{ color: accent }}
+          >
+            {hero.name.trim().charAt(0).toUpperCase()}
+          </span>
+        )}
+
+        <div className="relative flex max-w-[60%] flex-col items-start gap-2">
+          <span
+            className="rounded px-2 py-0.5 text-xs font-bold tracking-widest uppercase"
+            style={{ backgroundColor: accent, color: base }}
+          >
+            {hero.role}
+          </span>
+          <h2 className="text-4xl leading-none font-black tracking-tight wrap-break-word uppercase">
+            {hero.name || <span className="text-muted">Unnamed hero</span>}
+          </h2>
+          {hero.alias && <p className="text-muted">{hero.alias}</p>}
+          {complex && <HeroStats hero={hero} accent={accent} />}
+        </div>
+      </header>
+
+      <div className="flex flex-col gap-5 px-6 pb-6">
+        {complex && (
+          <CardSection title="Primary attack" accent={accent}>
+            <MoveRow
+              name={hero.primaryAttack.name}
+              fallbackName="Unnamed attack"
+              description={hero.primaryAttack.description}
+              icon={<Crosshair aria-hidden="true" className="size-6" />}
+              keys={hero.primaryAttack.keys}
+              tag={hero.primaryAttack.type}
+              stats={attackStats(hero.primaryAttack)}
+              accent={accent}
+            />
+          </CardSection>
+        )}
+
+        <CardSection title="Abilities" accent={accent}>
+          {hero.abilities.map((ability, index) => (
+            <MoveRow
+              key={index}
+              name={ability.name}
+              fallbackName="Unnamed ability"
+              description={ability.description}
+              icon={index + 1}
+              image={complex ? ability.image : null}
+              keys={ability.keys}
+              tag={complex ? ability.type : undefined}
+              stats={complex ? abilityStats(ability) : []}
+              accent={accent}
+            />
+          ))}
+        </CardSection>
+
+        <CardSection title="Ultimate" accent={accent}>
+          <MoveRow
+            name={hero.ultimate.name}
+            fallbackName="Unnamed ultimate"
+            description={hero.ultimate.description}
+            icon={<Zap aria-hidden="true" className="size-6" />}
+            image={complex ? hero.ultimate.image : null}
+            keys={hero.ultimate.keys}
+            tag={complex ? hero.ultimate.type : undefined}
+            stats={complex ? abilityStats(hero.ultimate) : []}
+            accent={accent}
+            highlight
+          />
+        </CardSection>
+
+        {complex && hero.passive.name && (
+          <CardSection title="Passive" accent={accent}>
+            <MoveRow
+              name={hero.passive.name}
+              fallbackName="Unnamed passive"
+              description={hero.passive.description}
+              icon={<Sparkles aria-hidden="true" className="size-6" />}
+              accent={accent}
+            />
+          </CardSection>
+        )}
+
+        {complex && hero.teamUp.partner && (
+          <CardSection title="Team-Up" accent={accent}>
+            <MoveRow
+              name={`With ${hero.teamUp.partner}`}
+              fallbackName="Team-Up"
+              description={hero.teamUp.description}
+              icon={<Users aria-hidden="true" className="size-6" />}
+              accent={accent}
+            />
+          </CardSection>
+        )}
+      </div>
+
+      <footer className="border-t border-white/10 px-6 py-3 text-[10px] text-muted">
+        Unofficial fan concept made with RivalsForge
+      </footer>
+    </div>
+  );
+}
+
+function CardSection({
+  title,
+  accent,
+  children,
+}: {
+  title: string;
+  accent: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="flex flex-col gap-2">
+      <h3
+        className="text-xs font-bold tracking-[0.2em] uppercase"
+        style={{ color: accent }}
+      >
+        {title}
+      </h3>
+      {children}
+    </section>
+  );
+}
+
+function HeroStats({ hero, accent }: { hero: Hero; accent: string }) {
+  const { health, speed, difficulty } = hero.stats;
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+      <span className="inline-flex items-center gap-1">
+        <Heart
+          aria-hidden="true"
+          className="size-4"
+          style={{ color: accent }}
+        />
+        {health} HP
+      </span>
+      <span className="inline-flex items-center gap-1">
+        <Gauge
+          aria-hidden="true"
+          className="size-4"
+          style={{ color: accent }}
+        />
+        {speed} m/s
+      </span>
+      <span
+        className="inline-flex items-center gap-0.5"
+        aria-label={`Difficulty ${difficulty} of 5`}
+      >
+        {[1, 2, 3, 4, 5].map((level) => (
+          <Star
+            key={level}
+            aria-hidden="true"
+            className="size-3.5"
+            style={{
+              color: accent,
+              fill: level <= difficulty ? accent : "transparent",
+            }}
+          />
+        ))}
+      </span>
+    </div>
+  );
+}
