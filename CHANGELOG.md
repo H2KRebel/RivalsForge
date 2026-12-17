@@ -5,6 +5,23 @@ All notable changes to RivalsForge are listed here. The format follows
 
 ## [Unreleased]
 
+### Phase 4: Hero card and PNG export (2026-12-17)
+
+#### Added
+
+- Hero card laid out as an ability sheet: hero image, name, alias, role, moves with mouse & keyboard and controller chips, and stat chips; Complex mode adds stats, primary attack, passive and Team-Up (#17)
+- Live preview next to the form that updates as you type (#17)
+- Export PNG: checks the required fields first, then downloads the card at 2x size, named after the hero (#18)
+- Tests for the card, the preview and the export (#18)
+
+#### Changed
+
+- Key bindings and the hero image are now in Simple mode too; ability images, types and stats stay in Complex mode (#16)
+
+#### Fixed
+
+- The builder renders inside a Suspense boundary, so Next.js no longer reports a prerender error for the ability list's random React keys
+
 ### Phase 3: Complex mode (2026-12-17)
 
 #### Added
