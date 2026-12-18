@@ -14,7 +14,6 @@ type Props = {
   required?: boolean;
   multiline?: boolean;
   placeholder?: string;
-  /** Values offered in a dropdown list; the user can still type anything. */
   suggestions?: readonly string[];
 };
 

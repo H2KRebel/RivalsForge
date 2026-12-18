@@ -1,5 +1,3 @@
-// Tailwind classes shared by the form fields.
-
 export const labelClass = "text-sm font-medium";
 
 export const inputClass =

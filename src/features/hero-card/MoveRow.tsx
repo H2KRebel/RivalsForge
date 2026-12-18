@@ -1,30 +1,27 @@
+import { Mouse, MouseLeft, MouseRight } from "lucide-react";
 import type { ReactNode } from "react";
-import type { Stat } from "./cardStats";
-import { KeyBadge, StatList, type Binding } from "./Chips";
+import type { Controls } from "@/domain/hero/constants";
+
+export const HEXAGON =
+  "polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%)";
+
+export type Binding = { controls: Controls; value: string };
+export type Stat = { label: string; value: string };
 
 type Props = {
   name: string;
-  /** Shown in place of an empty name. */
   fallbackName: string;
   description: string;
-  /** Shown in the icon frame when there is no uploaded image. */
   icon: ReactNode;
   image?: string | null;
   binding?: Binding;
-  /** When the move fires if it shares a key, e.g. "In flight". */
   stance?: string;
-  /** A small label next to the name, e.g. the ability type. */
   tag?: string;
   stats?: Stat[];
   accent: string;
-  /** Draws the frame and name in the accent colour (used for the ultimate). */
   highlight?: boolean;
 };
 
-// A flat-topped hexagon, the shape from the RivalsForge logo.
-const HEXAGON = "polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%)";
-
-// One move on the card: an attack, ability, ultimate, passive or Team-Up.
 export function MoveRow({
   name,
   fallbackName,
@@ -41,7 +38,6 @@ export function MoveRow({
   return (
     <div className="flex gap-4">
       <div className="flex w-20 shrink-0 flex-col items-center gap-1.5">
-        {/* Two stacked hexagons: the outer one shows as a thin frame. */}
         <div
           className="relative h-12 w-14 bg-white/25"
           style={{
@@ -54,7 +50,7 @@ export function MoveRow({
             style={{ clipPath: HEXAGON, color: accent }}
           >
             {image ? (
-              // eslint-disable-next-line @next/next/no-img-element -- a local data URL; html-to-image needs a plain <img>
+              // eslint-disable-next-line @next/next/no-img-element
               <img src={image} alt="" className="size-full object-cover" />
             ) : (
               icon
@@ -95,8 +91,51 @@ export function MoveRow({
             {description}
           </p>
         )}
-        <StatList stats={stats} />
+        {stats.length > 0 && (
+          <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px]">
+            {stats.map((stat) => (
+              <span key={stat.label}>
+                <span className="font-bold tracking-wider text-muted uppercase">
+                  {stat.label}
+                </span>{" "}
+                <span className="font-semibold">{stat.value}</span>
+              </span>
+            ))}
+          </p>
+        )}
       </div>
     </div>
   );
+}
+
+function KeyBadge({ binding, accent }: { binding: Binding; accent: string }) {
+  const { controls, value } = binding;
+  if (!value) return null;
+  const isClick =
+    controls === "pc" && /^(left|right|middle) click$/i.test(value.trim());
+
+  return (
+    <span
+      className="inline-flex max-w-full items-center justify-center rounded-sm px-1.5 py-0.5 text-center text-[10px] leading-tight font-black wrap-break-word uppercase"
+      style={{ backgroundColor: accent, color: "#0b0d12" }}
+    >
+      <span className="sr-only">
+        {controls === "pc" ? "Key: " : "Button: "}
+        {isClick && value}
+      </span>
+      {isClick ? <MouseIcon value={value} /> : value}
+    </span>
+  );
+}
+
+function MouseIcon({ value }: { value: string }) {
+  const props = {
+    "aria-hidden": true,
+    className: "size-3.5",
+    strokeWidth: 2.5,
+  } as const;
+  const button = value.trim().toLowerCase();
+  if (button.startsWith("left")) return <MouseLeft {...props} />;
+  if (button.startsWith("right")) return <MouseRight {...props} />;
+  return <Mouse {...props} />;
 }

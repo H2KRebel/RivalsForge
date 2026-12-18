@@ -1,12 +1,10 @@
 @import "tailwindcss";
 
-/* Fonts come from next/font as CSS variables, so they are referenced inline. */
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-/* App colours. Each one becomes a utility, e.g. bg-page, text-muted, border-line. */
 @theme {
   --color-page: #0b0d12;
   --color-panel: #151923;

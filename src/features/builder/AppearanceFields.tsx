@@ -2,16 +2,21 @@
 
 import { useId } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
-import { PALETTE_IDS, PALETTES } from "@/domain/hero/constants";
+import {
+  CARD_LAYOUT_LABELS,
+  CARD_LAYOUTS,
+  PALETTE_IDS,
+  PALETTES,
+} from "@/domain/hero/constants";
 import type { Hero } from "@/domain/hero/schema";
 import { FormSection } from "./ui/FormSection";
+import { OptionGroup } from "./ui/OptionGroup";
 
 export function AppearanceFields() {
   const accentId = useId();
   const { register, setValue, getValues } = useFormContext<Hero>();
   const accent = useWatch<Hero, "theme.accent">({ name: "theme.accent" });
 
-  // Picking a palette resets the accent to that palette's colour.
   const paletteField = register("theme.palette", {
     onChange: () => {
       const palette = PALETTES[getValues("theme.palette")];
@@ -20,7 +25,13 @@ export function AppearanceFields() {
   });
 
   return (
-    <FormSection title="Colour">
+    <FormSection title="Card style">
+      <OptionGroup
+        name="theme.layout"
+        legend="Layout"
+        options={CARD_LAYOUTS}
+        labels={CARD_LAYOUT_LABELS}
+      />
       <fieldset>
         <legend className="mb-1.5 text-sm font-medium">Colour theme</legend>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">

@@ -13,7 +13,6 @@ type Props = {
   unit?: string;
 };
 
-// A blank box means "not set" (null). Anything else becomes a number.
 const toNumber = (value: unknown) =>
   value === "" || value === null ? null : Number(value);
 

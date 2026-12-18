@@ -34,13 +34,8 @@ const VIEWS: readonly { value: View; label: string }[] = [
 ];
 
 export function HeroBuilder() {
-  // The builder starts from browser-only data (the saved draft, or a share
-  // link), so it isn't prerendered: the page's loading message shows until
-  // it renders in the browser.
   use(browser("The builder starts from a draft saved in localStorage."));
 
-  // Loading a whole hero puts it in the store and remounts the form (a new
-  // key), so the form starts fresh from it like it does on page load.
   const [loaded, setLoaded] = useState({ key: 0, focusName: false });
 
   const loadHero = useCallback((hero: Hero, focusName: boolean) => {
@@ -48,9 +43,6 @@ export function HeroBuilder() {
     setLoaded((current) => ({ key: current.key + 1, focusName }));
   }, []);
 
-  // A share link opens its hero in place of the draft: on page load, and
-  // when a link is pasted into a tab that already has the builder open. A
-  // layout effect, so the draft never flashes up before the shared hero.
   useLayoutEffect(() => {
     function openSharedHero() {
       const shared = takeSharedHero();
@@ -66,7 +58,6 @@ export function HeroBuilder() {
       "Start a new hero? This clears the one you're working on.",
     );
     if (!sure) return;
-    // Keep the mode and controls the user picked; clear everything else.
     const { mode, controls } = useBuilderStore.getState().hero;
     loadHero({ ...createEmptyHero(), mode, controls }, true);
   }
@@ -81,26 +72,21 @@ export function HeroBuilder() {
 }
 
 type BuilderFormProps = {
-  /** Put the cursor in Hero name once the form appears. */
   focusName: boolean;
   onNewHero: () => void;
 };
 
 function BuilderForm({ focusName, onNewHero }: BuilderFormProps) {
-  // Below the lg breakpoint only one panel fits, so a toggle picks which.
   const [view, setView] = useState<View>("edit");
   const containerRef = useRef<HTMLDivElement>(null);
   const form = useForm<Hero>({
     resolver: zodResolver(heroSchema),
     defaultValues: useBuilderStore.getState().hero,
-    // Show an error once the user leaves a field, not while they type.
     mode: "onTouched",
   });
   const complex =
     useWatch({ control: form.control, name: "mode" }) === "complex";
 
-  // Copy every change into the store. structuredClone gives the store its own
-  // copy, so the form can't change the store's data behind its back.
   useEffect(() => {
     return form.subscribe({
       formState: { values: true },
@@ -116,22 +102,16 @@ function BuilderForm({ focusName, onNewHero }: BuilderFormProps) {
 
   function showView(next: View) {
     flushSync(() => setView(next));
-    // Start the newly shown panel at its top, not partway down the page.
     const top = containerRef.current?.getBoundingClientRect().top ?? 0;
     if (top < 0) window.scrollBy(0, top);
   }
 
-  // Export found errors while the form was hidden: show the form, then
-  // check again so focus can move to the first field to fix.
   function showErrors() {
     if (view === "edit") return;
     showView("edit");
     void form.trigger(undefined, { shouldFocus: true });
   }
 
-  // Complex-only fields keep their values while hidden, because React Hook
-  // Form only drops them when `shouldUnregister` is on (it is off by default).
-  // The preview sits inside FormProvider so Export can run the form's checks.
   return (
     <FormProvider {...form}>
       <div
@@ -173,7 +153,7 @@ function BuilderForm({ focusName, onNewHero }: BuilderFormProps) {
             </button>
           </div>
           <IdentityFields />
-          {complex && <StatsFields />}
+          <StatsFields />
           <AttackFields complex={complex} />
           <AbilityFields complex={complex} />
           <PassiveFields />

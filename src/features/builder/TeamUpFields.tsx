@@ -8,7 +8,6 @@ import { SelectField } from "./ui/SelectField";
 import { TextField } from "./ui/TextField";
 
 type Props = {
-  /** Complex mode adds a cooldown. */
   complex: boolean;
 };
 
@@ -24,8 +23,6 @@ export function TeamUpFields({ complex }: Props) {
   );
 }
 
-// One Team-Up slot. The rest of its fields appear once a partner is picked;
-// clearing the partner hides them but keeps what was typed.
 function TeamUpEditor({ index, complex }: { index: number } & Props) {
   const path = `teamUps.${index}` as const;
   const title = `Team-Up ${index + 1}`;

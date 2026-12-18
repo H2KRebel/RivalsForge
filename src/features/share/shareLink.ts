@@ -2,10 +2,8 @@ import {
   compressToEncodedURIComponent,
   decompressFromEncodedURIComponent,
 } from "lz-string";
-import { heroDraftSchema, type Ability, type Hero } from "@/domain/hero/schema";
+import { parseHeroDraft, type Ability, type Hero } from "@/domain/hero/schema";
 
-// Share links look like https://…/#hero=<compressed hero>. The part after #
-// never reaches a server, so the page can stay a static file.
 const PREFIX = "#hero=";
 
 const withoutImage = (ability: Ability): Ability => ({
@@ -13,8 +11,7 @@ const withoutImage = (ability: Ability): Ability => ({
   image: null,
 });
 
-// Uploaded images are left out: as text they'd make the link far too long.
-export function encodeHero(hero: Hero): string {
+function encodeHero(hero: Hero): string {
   const textOnly: Hero = {
     ...hero,
     artwork: null,
@@ -24,12 +21,9 @@ export function encodeHero(hero: Hero): string {
   return compressToEncodedURIComponent(JSON.stringify(textOnly));
 }
 
-// Anyone can edit a link, so its hero is checked like any outside data.
-export function decodeHero(code: string): Hero | null {
+function decodeHero(code: string): Hero | null {
   try {
-    const json = decompressFromEncodedURIComponent(code);
-    const result = heroDraftSchema.safeParse(JSON.parse(json));
-    return result.success ? result.data : null;
+    return parseHeroDraft(JSON.parse(decompressFromEncodedURIComponent(code)));
   } catch {
     return null;
   }
@@ -41,8 +35,6 @@ export function createShareUrl(hero: Hero, pageUrl: string): string {
   return `${url.href}${PREFIX}${encodeHero(hero)}`;
 }
 
-// Reads a shared hero from the address bar, then takes it out of the URL so a
-// reload shows the saved draft (with any edits) instead of the original link.
 export function takeSharedHero(): Hero | null {
   const { hash, pathname, search } = window.location;
   if (!hash.startsWith(PREFIX)) return null;

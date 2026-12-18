@@ -5,6 +5,38 @@ All notable changes to RivalsForge are listed here. The format follows
 
 ## [Unreleased]
 
+### Simpler code and tooling (2026-12-18)
+
+#### Removed
+
+- Prettier, its Tailwind plugin, `.prettierrc.json`, `.prettierignore` and `.gitattributes`
+- The `format`, `format:check`, `typecheck` and `test:watch` scripts (`npm run build` already checks types)
+- Code comments
+- All tests, the Vitest config and setup, the `test` script, and the test-only packages (Vitest, Testing Library, jsdom, `@vitejs/plugin-react`)
+- Exports that only the tests used
+
+#### Changed
+
+- Each form section keeps its editor in the same file (attacks, abilities, stats)
+- The card is three files: `HeroCard` (both layouts), `cardParts` (sections) and `MoveRow` (one move, its key badge and stats)
+- Option groups take a plain list plus optional labels, so the `toOptions` helper and hand-built option lists are gone
+- Unused exported types and schemas removed
+
+### Card layouts, cost and stats (2026-12-18)
+
+#### Added
+
+- Wide card layout (1000px, landscape): the hero in a panel on the left, then two columns of moves. It's the default; the 600px card is still there as "Tall". Pick one under "Card style"
+- Cost for each ability and the ultimate in Complex mode (free text, e.g. "65/s" or "3400"), shown on the card after Cooldown
+- Mouse icons in place of "Left Click", "Right Click" and "Middle Click" on the card (screen readers still hear the text). Controller buttons are always spelled out
+- Tests for the layouts, cost, mouse icons and opening older saves
+
+#### Changed
+
+- Health, speed and difficulty are now in Simple mode too, on the form and the card
+- The "Colour" section is now "Card style" and holds the layout and colour
+- Saved drafts and share links made before a new field existed still open: missing fields get their defaults instead of the whole hero being rejected
+
 ### Secondary attack, Team-Up and shared keys (2026-12-17)
 
 #### Added

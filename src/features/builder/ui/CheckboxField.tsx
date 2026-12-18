@@ -7,11 +7,9 @@ import type { BooleanPath } from "../types";
 type Props = {
   name: BooleanPath;
   label: string;
-  /** Muted text after the label, e.g. an example. */
   hint?: string;
 };
 
-// An on/off switch that shows or hides an optional part of the hero.
 export function CheckboxField({ name, label, hint }: Props) {
   const { register } = useFormContext<Hero>();
 

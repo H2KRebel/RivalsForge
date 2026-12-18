@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   ABILITY_TYPES,
   ATTACK_TYPES,
+  CARD_LAYOUTS,
   CONTROLS,
   LIMITS,
   MAX_ABILITIES,
@@ -14,27 +15,18 @@ import {
   type AbilityType,
 } from "./constants";
 
-// One shape for both modes. Complex-only fields always exist, so switching
-// modes never loses data: Simple mode just hides them.
-
 const text = (max: number) =>
   z.string().max(max, `Keep it under ${max} characters`);
 
 const number = z.number({ error: "Must be a number" });
 
-// `null` means "left blank". JSON keeps null but drops undefined, so blank
-// values survive localStorage and share links.
 const optionalNumber = number.nullable();
 
-// Uploaded images are stored as data URLs (the image itself, as text).
 const image = z
   .string()
   .startsWith("data:image/", "Must be an image")
   .nullable();
 
-// Bindings for both input methods, e.g. { pc: "Shift", controller: "LB / L1" }.
-// Both are kept so switching controls loses nothing; the card shows the one
-// the hero's `controls` picks.
 const keys = z.object({
   pc: text(LIMITS.key),
   controller: text(LIMITS.key),
@@ -44,39 +36,34 @@ const hexColor = z
   .string()
   .regex(/^#[0-9a-fA-F]{6}$/, "Use a hex colour like #ff6b35");
 
-export const abilitySchema = z.object({
+const abilitySchema = z.object({
   name: text(LIMITS.abilityName),
   description: text(LIMITS.abilityDescription),
   keys,
-  // Optional, e.g. "In flight". Two abilities can share a key and fire in
-  // different stances (one while flying, one on the ground).
   stance: text(LIMITS.stance),
-  // Complex mode only
   image,
   type: z.enum(ABILITY_TYPES),
   damage: optionalNumber,
   cooldown: optionalNumber,
   range: optionalNumber,
   duration: optionalNumber,
+  cost: text(LIMITS.cost),
 });
 
-// An always-on trait. The card shows it once it has a name.
-export const passiveSchema = z.object({
+const passiveSchema = z.object({
   name: text(LIMITS.abilityName),
   description: text(LIMITS.abilityDescription),
 });
 
-// A combo with another hero. Shown on the card once a partner is chosen.
-export const teamUpSchema = z.object({
+const teamUpSchema = z.object({
   partner: z.enum(TEAM_UP_HEROES).nullable(),
   name: text(LIMITS.abilityName),
   keys,
   description: text(LIMITS.teamUpDescription),
-  // Complex mode only
   cooldown: optionalNumber,
 });
 
-export const attackSchema = z.object({
+const attackSchema = z.object({
   name: text(LIMITS.abilityName),
   description: text(LIMITS.abilityDescription),
   type: z.enum(ATTACK_TYPES),
@@ -86,9 +73,7 @@ export const attackSchema = z.object({
   ammo: optionalNumber,
 });
 
-// Any hero the user could have mid-edit. Used to load drafts and share links,
-// so nothing here is required.
-export const heroDraftSchema = z.object({
+const heroDraftSchema = z.object({
   version: z.literal(1),
   mode: z.enum(MODES),
   name: text(LIMITS.name),
@@ -103,18 +88,14 @@ export const heroDraftSchema = z.object({
   theme: z.object({
     palette: z.enum(PALETTE_IDS),
     accent: hexColor,
+    layout: z.enum(CARD_LAYOUTS),
   }),
   artwork: image,
   primaryAttack: attackSchema,
-  // An optional second attack, e.g. on Right Click. Turning it off hides it
-  // but keeps what was typed.
   secondaryAttack: attackSchema.extend({ enabled: z.boolean() }),
-  // A fixed number of Team-Up slots; each one is used once it has a partner.
   teamUps: z.array(teamUpSchema).length(TEAM_UP_SLOTS),
   passive: passiveSchema,
-  // An optional second passive, switched on like the secondary attack.
   secondPassive: passiveSchema.extend({ enabled: z.boolean() }),
-  // Complex mode only
   stats: z.object({
     health: number,
     speed: number,
@@ -126,9 +107,7 @@ export type Hero = z.infer<typeof heroDraftSchema>;
 export type Ability = z.infer<typeof abilitySchema>;
 export type Attack = z.infer<typeof attackSchema>;
 export type TeamUp = z.infer<typeof teamUpSchema>;
-export type Passive = z.infer<typeof passiveSchema>;
 
-// A finished hero: the draft shape plus the fields a card can't do without.
 export const heroSchema = heroDraftSchema.superRefine((hero, ctx) => {
   const required = (value: string, path: (string | number)[]) => {
     if (value.trim() === "") {
@@ -142,7 +121,6 @@ export const heroSchema = heroDraftSchema.superRefine((hero, ctx) => {
   );
   required(hero.ultimate.name, ["ultimate", "name"]);
 
-  // Moves that are switched on need a name to show on the card.
   if (hero.secondaryAttack.enabled) {
     required(hero.secondaryAttack.name, ["secondaryAttack", "name"]);
   }
@@ -168,6 +146,7 @@ export const createEmptyAbility = (
   cooldown: null,
   range: null,
   duration: null,
+  cost: "",
 });
 
 const createEmptyTeamUp = (keys: TeamUp["keys"]): TeamUp => ({
@@ -194,7 +173,7 @@ export function createEmptyHero(): Hero {
       { pc: "Q", controller: "Y / Triangle" },
       "Damage",
     ),
-    theme: { palette: "ember", accent: PALETTES.ember.accent },
+    theme: { palette: "ember", accent: PALETTES.ember.accent, layout: "wide" },
     artwork: null,
     stats: { health: 250, speed: 6, difficulty: 2 },
     primaryAttack: {
@@ -223,4 +202,32 @@ export function createEmptyHero(): Hero {
       createEmptyTeamUp({ pc: "X", controller: "D-pad Left" }),
     ],
   };
+}
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+function withDefaults(template: unknown, value: unknown): unknown {
+  if (value === undefined) return template;
+  if (Array.isArray(template) && Array.isArray(value)) {
+    return value.map((item, i) =>
+      withDefaults(template[i] ?? template[0], item),
+    );
+  }
+  if (isObject(template) && isObject(value)) {
+    const merged: Record<string, unknown> = { ...value };
+    for (const key of Object.keys(template)) {
+      merged[key] = withDefaults(template[key], value[key]);
+    }
+    return merged;
+  }
+  return value;
+}
+
+export function parseHeroDraft(data: unknown): Hero | null {
+  if (!isObject(data)) return null;
+  const result = heroDraftSchema.safeParse(
+    withDefaults(createEmptyHero(), data),
+  );
+  return result.success ? result.data : null;
 }

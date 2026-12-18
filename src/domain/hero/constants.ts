@@ -1,14 +1,12 @@
-// Fixed choices for a hero concept. Plain data with no React imports, so a
-// future API (v2 gallery) can share it with the front end.
-
 export const MODES = ["simple", "complex"] as const;
-export type Mode = (typeof MODES)[number];
+export const MODE_LABELS = { simple: "Simple", complex: "Complex" };
+
+export const CARD_LAYOUTS = ["wide", "tall"] as const;
+export const CARD_LAYOUT_LABELS = { wide: "Wide", tall: "Tall" };
 
 export const ROLES = ["Vanguard", "Duelist", "Strategist"] as const;
-export type Role = (typeof ROLES)[number];
 
 export const ATTACK_TYPES = ["Hitscan", "Projectile", "Melee", "Beam"] as const;
-export type AttackType = (typeof ATTACK_TYPES)[number];
 
 export const ABILITY_TYPES = [
   "Damage",
@@ -20,16 +18,10 @@ export const ABILITY_TYPES = [
 ] as const;
 export type AbilityType = (typeof ABILITY_TYPES)[number];
 
-// Which buttons the hero's card shows. The values match the binding keys
-// ({ pc, controller }), so `keys[controls]` is the binding to show.
 export const CONTROLS = ["pc", "controller"] as const;
 export type Controls = (typeof CONTROLS)[number];
-export const CONTROL_LABELS: Record<Controls, string> = {
-  pc: "Mouse & keyboard",
-  controller: "Controller",
-};
+export const CONTROL_LABELS = { pc: "Mouse & keyboard", controller: "Controller" };
 
-// Suggested bindings, offered as a list. Users can still type any key.
 export const PC_KEYS = [
   "Left Click",
   "Right Click",
@@ -69,8 +61,6 @@ export const CONTROLLER_BUTTONS = [
   "D-pad Right",
 ] as const;
 
-// Colour themes. `base` tints the card, `accent` is the default highlight
-// colour, which the user can replace with any custom colour.
 export const PALETTE_IDS = [
   "ember",
   "glacier",
@@ -79,10 +69,9 @@ export const PALETTE_IDS = [
   "solar",
   "shadow",
 ] as const;
-export type PaletteId = (typeof PALETTE_IDS)[number];
 
 export const PALETTES: Record<
-  PaletteId,
+  (typeof PALETTE_IDS)[number],
   { label: string; base: string; accent: string }
 > = {
   ember: { label: "Ember", base: "#2a0f0a", accent: "#ff6b35" },
@@ -93,7 +82,6 @@ export const PALETTES: Record<
   shadow: { label: "Shadow", base: "#121212", accent: "#d0d0d0" },
 };
 
-// Existing heroes a concept can team up with. Names only, as plain text.
 export const TEAM_UP_HEROES = [
   "Adam Warlock",
   "Black Panther",
@@ -137,13 +125,10 @@ export const TEAM_UP_HEROES = [
   "Winter Soldier",
   "Wolverine",
 ] as const;
-export type TeamUpHero = (typeof TEAM_UP_HEROES)[number];
 
-// How many regular abilities a hero can have (the ultimate is separate).
 export const MAX_ABILITIES = 10;
 export const TEAM_UP_SLOTS = 2;
 
-// Character limits, kept in one place so forms and the schema agree.
 export const LIMITS = {
   name: 40,
   alias: 40,
@@ -151,5 +136,6 @@ export const LIMITS = {
   abilityDescription: 200,
   teamUpDescription: 200,
   stance: 30,
+  cost: 12,
   key: 20,
 } as const;

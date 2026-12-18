@@ -5,13 +5,14 @@ import { useState, type ChangeEvent } from "react";
 import { useController } from "react-hook-form";
 import type { Hero } from "@/domain/hero/schema";
 import { IMAGE_TYPES, resizeImage } from "@/lib/image";
-import type { ImagePath } from "../types";
+import type { AbilityPath } from "../types";
 import { buttonClass, errorClass, labelClass } from "./styles";
+
+type ImagePath = "artwork" | `${AbilityPath}.image`;
 
 type Props = {
   name: ImagePath;
   label: string;
-  /** Longest side, in pixels, the image is shrunk to. */
   maxSize: number;
   hint?: string;
 };
@@ -23,7 +24,7 @@ export function ImageField({ name, label, maxSize, hint }: Props) {
 
   async function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
-    event.target.value = ""; // lets the same file be picked again
+    event.target.value = "";
     if (!file) return;
 
     try {
@@ -40,7 +41,7 @@ export function ImageField({ name, label, maxSize, hint }: Props) {
       <div className="flex items-center gap-3">
         <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-md border border-line bg-page">
           {field.value ? (
-            // eslint-disable-next-line @next/next/no-img-element -- a local data URL, nothing for next/image to optimise
+            // eslint-disable-next-line @next/next/no-img-element
             <img
               src={field.value}
               alt=""

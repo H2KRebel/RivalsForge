@@ -8,12 +8,6 @@ import { FormSection } from "./ui/FormSection";
 import { ImageField } from "./ui/ImageField";
 import { OptionGroup } from "./ui/OptionGroup";
 import { TextField } from "./ui/TextField";
-import { toOptions } from "./ui/toOptions";
-
-const CONTROL_OPTIONS = CONTROLS.map((controls) => ({
-  value: controls,
-  label: CONTROL_LABELS[controls],
-}));
 
 export function IdentityFields() {
   return (
@@ -33,11 +27,12 @@ export function IdentityFields() {
           placeholder="e.g. Mara Quill"
         />
       </div>
-      <OptionGroup name="role" legend="Role" options={toOptions(ROLES)} />
+      <OptionGroup name="role" legend="Role" options={ROLES} />
       <OptionGroup
         name="controls"
         legend="Controls"
-        options={CONTROL_OPTIONS}
+        options={CONTROLS}
+        labels={CONTROL_LABELS}
       />
       <ImageField
         name="artwork"

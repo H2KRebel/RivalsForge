@@ -11,10 +11,6 @@ export default function Home() {
         Pick a role, name your abilities and get a hero card you can share.
       </p>
       <div className="mt-8">
-        {/* The ability list gets random React keys (useFieldArray), which
-            Next.js can't bake into the prerendered page. Suspense lets the
-            builder render per request while the rest of the page stays
-            prerendered. */}
         <Suspense fallback={<BuilderLoading />}>
           <HeroBuilder />
         </Suspense>

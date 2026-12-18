@@ -10,7 +10,6 @@ type Props = {
   name: TextPath | `teamUps.${number}.partner`;
   label: string;
   options: readonly string[];
-  /** Adds a first "nothing chosen" option, stored as null. */
   emptyOption?: string;
 };
 

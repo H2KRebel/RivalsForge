@@ -1,13 +1,10 @@
 import { useWatch } from "react-hook-form";
 import { LIMITS } from "@/domain/hero/constants";
 import type { Hero } from "@/domain/hero/schema";
-import type { PassivePath } from "./types";
 import { CheckboxField } from "./ui/CheckboxField";
 import { FormSection } from "./ui/FormSection";
 import { TextField } from "./ui/TextField";
 
-// The passive, plus an optional second one. The card shows the first passive
-// once it has a name.
 export function PassiveFields() {
   const hasSecond = useWatch<Hero, "secondPassive.enabled">({
     name: "secondPassive.enabled",
@@ -28,10 +25,8 @@ export function PassiveFields() {
 }
 
 type EditorProps = {
-  path: PassivePath;
-  /** Starts each label, e.g. "Passive" gives "Passive name". */
+  path: "passive" | "secondPassive";
   title: string;
-  /** Marks the name as required. */
   required?: boolean;
 };
 

@@ -28,11 +28,9 @@ const actionClass =
   "flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-semibold disabled:opacity-60";
 
 type Props = {
-  // Called when Export finds fields to fix, so a hidden form can be shown.
   onInvalid?: () => void;
 };
 
-// The live card (read from the store), with Copy link and Export PNG.
 export function HeroPreview({ onInvalid }: Props) {
   const headingId = useId();
   const hero = useBuilderStore((state) => state.hero);
@@ -48,13 +46,11 @@ export function HeroPreview({ onInvalid }: Props) {
       );
       setStatus("copied");
     } catch {
-      // No clipboard access, e.g. the page isn't served over HTTPS.
       setStatus("copyFailed");
     }
   }
 
   async function handleExport() {
-    // Same rules as the form; jumps to the first field that needs fixing.
     const valid = await trigger(undefined, { shouldFocus: true });
     if (!valid) {
       setStatus("invalid");
@@ -72,7 +68,6 @@ export function HeroPreview({ onInvalid }: Props) {
     }
   }
 
-  // Drop the export reminder once every field marked * is filled in.
   const message =
     status === "invalid" && Object.keys(errors).length === 0
       ? ""
